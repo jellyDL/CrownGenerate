@@ -48,7 +48,7 @@ ELLIPSES: list[dict[str, Any]] = [
         "name": "row1-1",
         "enabled": True,
         "units": "percent", # 按图像宽高的百分比定位
-        "center": (39, 11.2), # 椭圆中心
+        "center": (38, 13.0), # 椭圆中心
         "radii": (4, 3.5), # 椭圆横、纵半径 
         "rotation_deg": 0, # 旋转角度 
         "color": (225, 35, 35), # 
@@ -62,8 +62,8 @@ ELLIPSES: list[dict[str, Any]] = [
         "name": "row1-2",
         "enabled": True,
         "units": "percent", # 按图像宽高的百分比定位
-        "center": (40, 19.8), # 椭圆中心
-        "radii": (5, 3.2), # 椭圆横、纵半径 
+        "center": (39.0, 22.0), # 椭圆中心
+        "radii": (4.2, 3.2), # 椭圆横、纵半径 
         "rotation_deg": 0, # 旋转角度 
         "color": (225, 35, 35), # 
         "alpha": 1.0, # 透明度
@@ -76,8 +76,8 @@ ELLIPSES: list[dict[str, Any]] = [
         "name": "row2-1",
         "enabled": True,
         "units": "percent", # 按图像宽高的百分比定位
-        "center": (42, 39.5), # 椭圆中心
-        "radii": (4.2, 5.8), # 椭圆横、纵半径 
+        "center": (41, 40.9), # 椭圆中心
+        "radii": (4.1, 5.6), # 椭圆横、纵半径 
         "rotation_deg": 0, # 旋转角度 
         "color": (225, 35, 35), # 
         "alpha": 1.0, # 透明度
@@ -90,8 +90,8 @@ ELLIPSES: list[dict[str, Any]] = [
         "name": "row3-1",
         "enabled": True,
         "units": "percent", # 按图像宽高的百分比定位
-        "center": (37, 59), # 椭圆中心
-        "radii": (4.6, 4.4), # 椭圆横、纵半径 
+        "center": (36.5, 61.4), # 椭圆中心
+        "radii": (4.6, 4.5), # 椭圆横、纵半径 
         "rotation_deg": 0, # 旋转角度 
         "color": (225, 35, 35), # 
         "alpha": 1.0, # 透明度
@@ -104,8 +104,8 @@ ELLIPSES: list[dict[str, Any]] = [
         "name": "row4-1",
         "enabled": True,
         "units": "percent", # 按图像宽高的百分比定位
-        "center": (36.5, 82.1), # 椭圆中心
-        "radii": (4.2, 3.9), # 椭圆横、纵半径 
+        "center": (35.5, 83.8), # 椭圆中心
+        "radii": (4.1, 3.6), # 椭圆横、纵半径 
         "rotation_deg": 0, # 旋转角度 
         "color": (225, 35, 35), # 
         "alpha": 1.0, # 透明度
@@ -118,8 +118,8 @@ ELLIPSES: list[dict[str, Any]] = [
         "name": "row4-2",
         "enabled": True,
         "units": "percent", # 按图像宽高的百分比定位
-        "center": (37.2, 92.2), # 椭圆中心
-        "radii": (4.7, 3.6), # 椭圆横、纵半径 
+        "center": (37.2, 94.8), # 椭圆中心
+        "radii": (4.6, 3.8), # 椭圆横、纵半径 
         "rotation_deg": 0, # 旋转角度 
         "color": (225, 35, 35), # 
         "alpha": 1.0, # 透明度

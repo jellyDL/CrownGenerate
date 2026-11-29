@@ -66,7 +66,7 @@ def main() -> None:
     parser.add_argument("--line_space", "--line-space", type=int, default=0,
                         help="extra gap between the two rows in each block (default: %(default)s)")
     # 每个板块的行间距
-    parser.add_argument("--row-padding", type=int, metavar="PX", default=100,
+    parser.add_argument("--row-padding", type=int, metavar="PX", default=80,
                         help="trim the white top and bottom margins of the tiles in each case, keeping PX of padding")
     # 板块之间的竖直间距，单位像素。
     parser.add_argument("--block_space", "--block-space", type=int, default=90,
@@ -75,7 +75,7 @@ def main() -> None:
     parser.add_argument("--font-size", type=int, default=120,
                         help="column title font size (default: 68)")
     # 上方文字离图片距离
-    parser.add_argument("--header-gap", "--header_gap", type=int, metavar="PX", default=80,
+    parser.add_argument("--header-gap", "--header_gap", type=int, metavar="PX", default=30,
                         help="gap from the bottom of the column labels to the first image row in pixels")
     # 左侧标签与第一列图片的间距
     parser.add_argument("--left-label-gap", "--left_label_gap", type=int, default=360,
@@ -104,7 +104,7 @@ def main() -> None:
                         help="horizontal gap between images and colorbar (default: 80)")
     # 色带图位置
     parser.add_argument("--colorbar-position", "--colorbar_position", nargs=2, type=int,
-                        default=(4560, 1600), metavar=("X", "Y"),
+                        default=(4560, 1440), metavar=("X", "Y"),
                         help="colorbar top-left pixel coordinates; origin is image top-left (default: 3500 1500)")
     args = parser.parse_args()
     if len(args.clim) not in (1, 2):

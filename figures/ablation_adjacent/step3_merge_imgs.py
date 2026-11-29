@@ -19,7 +19,7 @@ ROW_FILES = (
     ("gt_heatmap2.png", "ablation_match_heatmap2.png", "our_heatmap2.png"),
 )
 COLUMN_LABELS = ("Reference Crown", "Single-stage", "Two-stage")
-BLOCK_LABELS = ("premolar", "molar")
+BLOCK_LABELS = ("Premolar", "Molar")
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -60,7 +60,7 @@ def main() -> None:
     parser.add_argument("--gap", type=int, default=30,
                         help="outer margin in pixels (default: %(default)s)")
     # 列间距
-    parser.add_argument("--column-gap", "--column_gap", type=int, default=380,
+    parser.add_argument("--column-gap", "--column_gap", type=int, default=300,
                         help="horizontal gap between columns in pixels (default: %(default)s)")
     # 板块内两行间距，单位像素。
     parser.add_argument("--line_space", "--line-space", type=int, default=0,
@@ -69,16 +69,16 @@ def main() -> None:
     parser.add_argument("--row-padding", type=int, metavar="PX", default=80,
                         help="trim the white top and bottom margins of the tiles in each case, keeping PX of padding")
     # 板块之间的竖直间距，单位像素。
-    parser.add_argument("--block_space", "--block-space", type=int, default=80,
+    parser.add_argument("--block_space", "--block-space", type=int, default=90,
                         help="vertical gap between case blocks (default: 80)")
     # 上方文字字体大小
     parser.add_argument("--font-size", type=int, default=120,
                         help="column title font size (default: 68)")
     # 上方文字离图片距离
-    parser.add_argument("--header-gap", "--header_gap", type=int, metavar="PX", default=80,
+    parser.add_argument("--header-gap", "--header_gap", type=int, metavar="PX", default=30,
                         help="gap from the bottom of the column labels to the first image row in pixels")
     # 左侧标签与第一列图片的间距
-    parser.add_argument("--left-label-gap", "--left_label_gap", type=int, default=400,
+    parser.add_argument("--left-label-gap", "--left_label_gap", type=int, default=360,
                         help="gap from left-side labels to the first image column in pixels (default: %(default)s)")
     # 左侧文字字体大小
     parser.add_argument("--block-font-size", "--block_font_size", type=int, default=130,
@@ -104,7 +104,7 @@ def main() -> None:
                         help="horizontal gap between images and colorbar (default: 80)")
     # 色带图位置
     parser.add_argument("--colorbar-position", "--colorbar_position", nargs=2, type=int,
-                        default=(4750, 1450), metavar=("X", "Y"),
+                        default=(4560, 1440), metavar=("X", "Y"),
                         help="colorbar top-left pixel coordinates; origin is image top-left (default: 3500 1500)")
     args = parser.parse_args()
     if len(args.clim) not in (1, 2):
@@ -136,9 +136,10 @@ def main() -> None:
     if args.folders:
         sample_dirs = [root / name.strip() for name in args.folders]
     else:
-        sample_dirs = sorted(path for path in root.iterdir()
-                             if path.is_dir() and not path.name.startswith(".")
-                             and path.name != "__pycache__")
+        # Display later cases first: e.g. put the molar block (rows 3-4) above the premolar block (rows 1-2).
+        sample_dirs = sorted((path for path in root.iterdir()
+                              if path.is_dir() and not path.name.startswith(".")
+                              and path.name != "__pycache__"), reverse=True)
     blocks = []
     for sample_dir in sample_dirs:
         if not sample_dir.is_dir():

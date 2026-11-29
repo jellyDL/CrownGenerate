@@ -38,11 +38,12 @@ def main() -> None:
     parser.add_argument("--clim", nargs="+", type=float, default=DEFAULT_LIMITS, help="clearance limits in mm: MAX or 0 MAX (default: 0 0.2); use the same limits as step2")
     parser.add_argument("--colorbar-font-size", type=int, default=80)
     parser.add_argument("--colorbar-unit-gap", type=int, default=30, help="vertical distance between (mm) and the top tick label (pixels)")
-    parser.add_argument("--colorbar-length", type=int, default=900, help="vertical colorbar length; default is 70%% of image height")
+    parser.add_argument("--colorbar-length", type=int, default=900,
+                        help="vertical colorbar length in pixels; default is at most 900 pixels and fits the image region")
     parser.add_argument("--colorbar-thickness", type=int, default=50)
     parser.add_argument("--colorbar-gap", type=int, default=120)
     parser.add_argument("--colorbar-position", nargs=2, type=int, 
-            default=(3550, 2200), metavar=("X", "Y"), help="colorbar top-left position; default is right of images")
+            default=(3600, 1700), metavar=("X", "Y"), help="colorbar top-left position; default is right of images")
     args = parser.parse_args()
     if len(args.clim) not in (1, 2): parser.error("--clim expects MAX or MIN MAX")
     vmin, vmax = (0.0, args.clim[0]) if len(args.clim) == 1 else args.clim
@@ -91,7 +92,9 @@ def main() -> None:
     column_stride = tile_width + args.column_gap
     image_left = args.gap
     image_right = image_left + 2 * column_stride + tile_width
-    bar_length = args.colorbar_length or max(2, round(image_height * 0.7))
+    bar_length = args.colorbar_length
+    if bar_length is None:
+        bar_length = 900 if image_height >= 900 else max(2, round(image_height * 0.7))
     if not 2 <= bar_length <= image_height: parser.error(f"colorbar-length must be between 2 and image region height ({image_height} pixels)")
     bar_x, bar_y = args.colorbar_position or (image_right + args.colorbar_gap, args.gap + header_height + image_height - bar_length)
     if min(bar_x, bar_y) < 0: parser.error("colorbar-position coordinates must be nonnegative")

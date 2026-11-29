@@ -49,10 +49,10 @@ def main() -> None:
     parser.add_argument("--gap", type=int, default=120,
                         help="outer margin in pixels (default: %(default)s)")
     # 图片的列间距
-    parser.add_argument("--column-gap", type=int, metavar="PX", default=360,
+    parser.add_argument("--column-gap", type=int, metavar="PX", default=380,
                         help="horizontal gap between image columns in pixels (default: %(default)s)")
     # 两列图片直接的间距
-    parser.add_argument("--group-gap", type=int, metavar="PX", default=420,
+    parser.add_argument("--group-gap", type=int, metavar="PX", default=460,
                         help="gap between columns 2 and 3 in pixels (default: value of --column-gap)")
     # 保留参数兼容旧命令；当前每个文件夹占一行。
     parser.add_argument("--line_space", "--line-space", type=int, default=100,
@@ -61,7 +61,7 @@ def main() -> None:
     parser.add_argument("--block_space", "--block-space", type=int, default=60,
                         help="vertical gap between case blocks (default: 80)")
      # 上方文字字体大小
-    parser.add_argument("--font-size", type=int, default=110,
+    parser.add_argument("--font-size", type=int, default=120,
                         help="column title font size (default: 68)")
     # 上方字体离图片的距离
     parser.add_argument("--header-gap", type=int, metavar="PX", default=40,

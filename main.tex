@@ -50,7 +50,7 @@
 \usepackage{subfigure}
 \usepackage{graphicx,float}
 \usepackage{array,tabularx}
-\usepackage{booktabs,makecell}
+\usepackage{booktabs,makecell,multirow}
 \usepackage{url}
 
 %% The lineno packages adds line numbers. Start line numbering with
@@ -469,12 +469,9 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \renewcommand{\arraystretch}{1.15}
     \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lccccc@{}}
         \toprule
-        \makecell[l]{Method} &
-        \makecell[b]{CD-$L_1$\\(mm) $\downarrow$} &
-        \makecell[b]{HD95\\(mm) $\downarrow$} &
-        \makecell[b]{F-score\\@ 0.10\,mm (\%) $\uparrow$} &
-        \makecell[b]{Margin P95\\(mm) $\downarrow$} &
-        \makecell[b]{Penetration\\(\%) $\downarrow$} \\
+        \multirow{2}{*}{Method} & CD-$L_1$ & HD95 & F-score & Margin P95 & Serve Penetration \\
+        & (mm) $\downarrow$ & (mm) $\downarrow$ & @ 0.10\,mm (\%) $\uparrow$
+        & (mm) $\downarrow$ & (\%) $\downarrow$ \\
         \midrule
         VF-Net~\cite{ye2024variational}           & $0.141 \pm 0.045$ & $0.678 \pm 0.178$ & $56.181 \pm 7.220$ & $0.256 \pm 0.072$ & 10.7 \\
         DMCv2~\cite{Hosseinimanesh2025PointToMesh} & $0.135 \pm 0.028$ & $0.526 \pm 0.142$ & $59.250 \pm 7.132$ & $0.153 \pm 0.054$ & 7.9 \\
@@ -503,6 +500,15 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 
 %% 4.4.2
 \subsubsection{Ablation Study}\label{subsubsec4_4_2}
+
+%%%% Ablation Study 1
+\textbf{Ablation of Oriented Signed-FDG.} This experiment examined the effects of truncated signed distances, oriented normals, and the reconstruction strategy. With all other settings fixed, Table~\ref{tab:table_oriented_signed_fdg_ablation} compares three configurations: standard FDG with direct mesh extraction, oriented signed-FDG with direct mesh extraction (adopted here), and oriented signed-FDG with oriented-field reconstruction. With direct mesh extraction fixed, the oriented representation adds signed distances and oriented normals that distinguish surface sides and constrain local direction; with the distance--normal consistency term in Eq.~\eqref{eq:distance_normal_residual}, these cues yielded lower CD-$L_1$, HD95, and Margin P95 and a higher F-score than standard FDG. With the representation fixed, direct mesh extraction used quadratic error function (QEF) fitting to convert local attributes into a mesh, avoiding global completion while preserving sharp features, and yielded lower HD95 and Margin P95 than oriented-field reconstruction, which may smooth high-curvature ridges and attenuate fine crown details despite enforcing watertight topology.
+
+\bigskip
+
+%%%% Ablation Study 2
+\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branch. As shown in Table~\ref{table_multi_condition_ablation}, adding TP improved all four metrics, yielding lower CD-\(L_1\), HD95, and Margin P95 and a higher F-score. Although these changes were modest, the limited numerical effect was expected because the cervical margin and antagonist dentition still provide implicit positional cues even without explicit TP conditioning. Qualitatively, removing TP reduced occlusal-surface detail and made the morphology less organized, with larger prediction-to-reference distances indicated by the yellow regions in Fig.~\ref{fig:ablation_toothnum}.
+
 
 \begin{table*}[htbp]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
@@ -541,9 +547,6 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{minipage}
 \end{table*}
 
-%%%% Ablation Study 1
-\textbf{Ablation of Oriented Signed-FDG.} This experiment examined the effects of truncated signed distances, oriented normals, and the reconstruction strategy. With all other settings fixed, Table~\ref{tab:table_oriented_signed_fdg_ablation} compares three configurations: standard FDG with direct mesh extraction, oriented signed-FDG with direct mesh extraction (adopted here), and oriented signed-FDG with oriented-field reconstruction. With direct mesh extraction fixed, the oriented representation adds signed distances and oriented normals that distinguish surface sides and constrain local direction; with the distance--normal consistency term in Eq.~\eqref{eq:distance_normal_residual}, these cues yielded lower CD-$L_1$, HD95, and Margin P95 and a higher F-score than standard FDG. With the representation fixed, direct mesh extraction used quadratic error function (QEF) fitting to convert local attributes into a mesh, avoiding global completion while preserving sharp features, and yielded lower HD95 and Margin P95 than oriented-field reconstruction, which may smooth high-curvature ridges and attenuate fine crown details despite enforcing watertight topology.
-
 \begin{table*}[htbp]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Leave-one-out ablation of the dental conditioning inputs.}
@@ -579,17 +582,12 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{minipage}
 \end{table*}
 
-%%%% Ablation Study 2
-\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branch. As shown in Table~\ref{table_multi_condition_ablation}, adding TP improved all four metrics, yielding lower CD-\(L_1\), HD95, and Margin P95 and a higher F-score. Although these changes were modest, the limited numerical effect was expected because the cervical margin and antagonist dentition still provide implicit positional cues even without explicit TP conditioning. Qualitatively, removing TP reduced occlusal-surface detail and made the morphology less organized, with larger prediction-to-reference distances indicated by the yellow regions in Fig.~\ref{fig:ablation_toothnum}.
-
 \begin{figure*}[t]
   \centering
   \includegraphics[width=0.8\linewidth]{figures/ablation_toothnum/ablation_toothnum.png}
   \caption{\textbf{Qualitative effect of tooth-position conditioning.} Generated crowns without and with tooth-position (TP) conditioning are compared against the reference crown (RC), with deviation maps color-coded by prediction-to-RC distance.}
   \label{fig:ablation_toothnum}
 \end{figure*}
-
-\bigskip
 
 %%%% Ablation Study 3
 \textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we removed the antagonist input (I-Opposing) while keeping all other settings unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology and cervical-margin accuracy but reduced the F-score, indicating poorer local surface coverage. Consistently, Fig.~\ref{fig:ablation_occlusion} shows local penetration, fragmented contact regions, spatial displacement, and premature contacts in I-Opposing. These findings confirm the contribution of antagonist conditioning to interarch spatial modeling, without establishing dynamic occlusal function.

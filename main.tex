@@ -381,7 +381,7 @@ L_{\mathrm{VAE}} = L_{\mathrm{attr}} + \lambda L_{\mathrm{KL}}
 + L_{\mathrm{surf}} + L_{\mathrm{smooth}} + L_{\mathrm{cons}},
 \label{eq:vae_training_objective}
 \end{equation}
-where \(\lambda\) weights the KL term. \(L_{\mathrm{attr}}\) supervises geometry and connectivity via vertex-offset mean squared error (MSE), intersection and subdivision binary cross-entropy (BCE), and quadrilateral-midpoint error. \(L_{\mathrm{KL}}\) aligns the latent posterior with a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{surf}}\) supervises distances and normals via smooth \(L_1\) loss~\cite{Girshick2015FastRCNN} and \(1-\hat{n}^{\top}n\) for normals \(\hat{n},n\). \(L_{\mathrm{smooth}}\) applies the same penalty to axial and Laplacian errors in vertex, distance, and normal fields. \(L_{\mathrm{cons}}\) penalizes predicted--reference residual differences:
+where \(\lambda\) weights the KL term. \(L_{\mathrm{attr}}\) supervises geometry and connectivity via vertex-offset mean squared error (MSE), intersection and subdivision binary cross-entropy (BCE), and quadrilateral-midpoint error. \(L_{\mathrm{KL}}\) aligns the latent posterior with a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{surf}}\) supervises distances and normals via smooth \(L_1\) loss and \(1-\hat{n}^{\top}n\) for normals \(\hat{n},n\). \(L_{\mathrm{smooth}}\) applies the same penalty to axial and Laplacian errors in vertex, distance, and normal fields. \(L_{\mathrm{cons}}\) penalizes predicted--reference residual differences:
 \begin{equation}
 r_{ij}=d_i-d_j-\tfrac12(n_i+n_j)^{\top}(c_i-c_j),
 \label{eq:distance_normal_residual}

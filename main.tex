@@ -578,7 +578,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \par\vspace{4pt}
     \begin{minipage}{\linewidth}
         \raggedright
-        \textit{Note:} $\checkmark$, conditioning input included; --, conditioning input omitted. Values are means $\pm$ SD on the common evaluable test set. Bold indicates the best result per column; $\downarrow$/$\uparrow$ denote lower/higher is better.
+        \textit{Note:} All variants share the same coordinate frame. $\checkmark$, conditioning input included; --, conditioning input omitted. Values are means $\pm$ SD on the common evaluable test set. Bold indicates the best result per column; $\downarrow$/$\uparrow$ denote lower/higher is better.
     \end{minipage}
 \end{table*}
 
@@ -590,7 +590,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \end{figure*}
 
 %%%% Ablation Study 3
-\textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we removed the antagonist input (I-Opposing) while keeping all other settings, including the shared coordinate frame, unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology and cervical-margin accuracy but reduced the F-score, indicating poorer local surface coverage. Consistently, Fig.~\ref{fig:ablation_occlusion} shows local penetration, fragmented contact regions, spatial displacement, and premature contacts in I-Opposing. These findings confirm the contribution of antagonist conditioning to interarch spatial modeling, without establishing dynamic occlusal function.
+\textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we omitted the antagonist input (I-Opposing) while keeping all other settings, including the shared coordinate frame, unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology and cervical-margin accuracy but reduced the F-score, indicating poorer local surface coverage. Consistently, Fig.~\ref{fig:ablation_occlusion} shows local penetration, fragmented contact regions, spatial displacement, and premature contacts in I-Opposing. These findings support the contribution of explicit antagonist conditioning to static interarch spatial modeling.
 
 \begin{figure*}[t]
   \centering
@@ -602,7 +602,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \bigskip
 
 %%%% Ablation Study 4
-\textbf{Ablation of Cervical-Margin Conditioning.} The full model was compared with a variant in which the cervical-margin conditioning was removed; all other experimental settings were kept identical. With the VAE frozen, both flow stages were retrained independently. As shown in Table~\ref{table_multi_condition_ablation}, this ablation degraded all four metrics, with the largest degradation observed for Margin P95. The finding confirms that cervical-margin conditioning directly constrains the cervical boundary, whereas the increases in CD-$L_1$ and HD95 and the reduction in F-score indicate broader deterioration in surface accuracy and coverage.
+\textbf{Ablation of Cervical-Margin Conditioning.} The full model was compared with a variant that omitted the cervical-margin conditioning, with all other settings kept identical. With the VAE frozen, both flow stages were retrained independently. As shown in Table~\ref{table_multi_condition_ablation}, this ablation degraded all four metrics, with the largest degradation observed for Margin P95. The finding confirms that cervical-margin conditioning directly constrains the cervical boundary, whereas the increases in CD-$L_1$ and HD95 and the reduction in F-score indicate broader deterioration in surface accuracy and coverage.
 
 \begin{figure*}[t]
   \centering

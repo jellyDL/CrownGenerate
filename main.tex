@@ -410,7 +410,7 @@ v_{\theta_S}(x_t^S,t;G_S,V_S),u_t^S
 \right],
 \label{eq:structure_training_objective}
 \end{equation}
-where \(v_{\theta_S}\) is the Structure DiT velocity field with parameters \(\theta_S\), conditioned on the features \(G_S, V_S\). The target \(x_0^S\), noisy \(x_t^S\), and velocity \(u_t^S\) follow Eq.~\eqref{eq:flow_training_path}, with \(x_0^S\) taken as the normalized binary occupancy of \(O\) on the latent grid. MSE averages over latent entries.
+where \(v_{\theta_S}\) is the Structure DiT velocity field with parameters \(\theta_S\), conditioned on the features \(G_S, V_S\). The target \(x_0^S\), noisy \(x_t^S\), and velocity \(u_t^S\) follow Eq.~\eqref{eq:flow_training_path}, with \(x_0^S\) obtained by encoding the binary occupancy mask of \(O\) with the frozen structure encoder (S-Enc), the counterpart of S-Dec, followed by normalization. MSE averages over latent entries.
 
 
 \hspace{2em}Feature Flow minimizes a flow-matching (FM) loss on the reference support with latent and decoded supervision:

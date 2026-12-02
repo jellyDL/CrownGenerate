@@ -447,7 +447,7 @@ v_{\theta_S}(x_t^S,t;G_S,V_S),u_t^S
 where \(v_{\theta_S}\) is the Structure DiT velocity field with parameters \(\theta_S\), conditioned on the features \(G_S, V_S\). The target \(x_0^S\), noisy \(x_t^S\), and velocity \(u_t^S\) follow Eq.~\eqref{eq:flow_training_path}, with \(x_0^S\) obtained by encoding the binary occupancy mask of \(O\) with the frozen structure encoder (S-Enc), the counterpart of S-Dec, followed by normalization. MSE averages over latent entries.
 
 
-\hspace{2em}Feature Flow minimizes a flow-matching (FM) loss on the reference support with latent and decoded supervision:
+\hspace{2em}Feature Flow minimizes a flow-matching loss on the reference support with latent and decoded supervision:
 \begin{equation}
 L_{\mathrm{Feature}}=L_{\mathrm{FM}}+\lambda_1L_{\mathrm{rec}}
 +\lambda_2L_{\mathrm{grad}}+\lambda_3L_{\mathrm{dec}}+\lambda_4L_{\mathrm{end}},
@@ -532,21 +532,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \label{fig:technician_evaluation}
 \end{figure*}
 
-\textbf{Technician and Workflow Evaluation.} We consecutively included 80 additional posterior single-crown cases meeting prespecified criteria, with no overlap with the training, validation, or test sets. Eligible cases required complete maxillary and mandibular scans, a clearly delineated preparation margin, an FDI designation, and valid occlusal registration. Three dental technicians, each with at least five years of crown design experience, independently evaluated all 80 generated crowns. Each technician rated every crown using a five-level ordinal scale: 1 (unusable), 2 (major modification), 3 (moderate modification), 4 (minor modification), and 5 (no modification). Score distributions were summarized by technician, and the pooled proportion of scores of 4 or 5 was calculated across all 240 ratings (Fig.~\ref{fig:technician_evaluation}). Overall, 137 ratings (57.1\%) indicated no modification and 53 (22.1\%) indicated minor modification, yielding a combined proportion of 79.2\% (190/240), which ranged from 77.5\% to 81.3\% across technicians. These findings support the usability of the generated crowns as CAD drafts for posterior single-crown restorations.
-
-%% 4.4.2
-\subsubsection{Ablation Study}\label{subsubsec4_4_2}
-
-%%%% Ablation Study 1
-\textbf{Ablation of Oriented Signed-FDG.} This experiment assessed the effects of FDG representation and surface reconstruction on the geometric accuracy of generated crowns. Table~\ref{tab:table_oriented_signed_fdg_ablation} compares three configurations under otherwise identical settings. With direct mesh extraction fixed, oriented signed-FDG yielded lower CD-$L_1$, HD95, and Margin P95 and a higher F-score than standard FDG. Truncated signed distances distinguish surface sides, and oriented normals constrain local direction. Standard FDG omits both channels and their losses, including distance--normal consistency based on Eq.~\eqref{eq:distance_normal_residual}, so this comparison captures their joint effect. For oriented signed-FDG, direct extraction yielded lower HD95 and Margin P95 than oriented-field reconstruction. Fitting vertices to local attributes with a quadratic error function (QEF) preserves sharp features without global completion. Oriented-field reconstruction enforces watertight topology but may smooth high-curvature ridges and attenuate fine details.
-
-\bigskip
-
-%%%% Ablation Study 2
-\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branch. As shown in Table~\ref{table_multi_condition_ablation}, adding TP improved all four metrics, but to very different extents: Margin P95 dropped by about \(40\%\), whereas HD95 barely changed. The small gains in the overall surface metrics are expected, since the cervical margin and antagonist dentition already provide implicit positional cues; the large Margin P95 drop shows that explicit TP information acts mainly at the cervical boundary. Qualitatively, removing TP reduced occlusal-surface detail and made the morphology less organized, with larger prediction-to-reference distances in the yellow regions of Fig.~\ref{fig:ablation_toothnum}.
-
-
-\begin{table*}[htbp]
+\begin{table*}[t]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Comparison of FDG representations and surface reconstruction strategies.}
     \label{tab:table_oriented_signed_fdg_ablation}
@@ -583,7 +569,21 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{minipage}
 \end{table*}
 
-\begin{table*}[htbp]
+\textbf{Technician and Workflow Evaluation.} We consecutively included 80 additional posterior single-crown cases meeting prespecified criteria, with no overlap with the training, validation, or test sets. Eligible cases required complete maxillary and mandibular scans, a clearly delineated preparation margin, an FDI designation, and valid occlusal registration. Three dental technicians, each with at least five years of crown design experience, independently evaluated all 80 generated crowns. Each technician rated every crown using a five-level ordinal scale: 1 (unusable), 2 (major modification), 3 (moderate modification), 4 (minor modification), and 5 (no modification). Score distributions were summarized by technician, and the pooled proportion of scores of 4 or 5 was calculated across all 240 ratings (Fig.~\ref{fig:technician_evaluation}). Overall, 137 ratings (57.1\%) indicated no modification and 53 (22.1\%) indicated minor modification, yielding a combined proportion of 79.2\% (190/240), which ranged from 77.5\% to 81.3\% across technicians. These findings support the usability of the generated crowns as CAD drafts for posterior single-crown restorations.
+
+%% 4.4.2
+\subsubsection{Ablation Study}\label{subsubsec4_4_2}
+
+%%%% Ablation Study 1
+\textbf{Ablation of Oriented Signed-FDG.} This experiment assessed the effects of FDG representation and surface reconstruction on the geometric accuracy of generated crowns. Table~\ref{tab:table_oriented_signed_fdg_ablation} compares three configurations under otherwise identical settings. With direct mesh extraction fixed, oriented signed-FDG yielded lower CD-$L_1$, HD95, and Margin P95 and a higher F-score than standard FDG. Truncated signed distances distinguish surface sides, and oriented normals constrain local direction. Standard FDG omits both channels and their losses, including distance--normal consistency based on Eq.~\eqref{eq:distance_normal_residual}, so this comparison captures their joint effect. For oriented signed-FDG, direct extraction yielded lower HD95 and Margin P95 than oriented-field reconstruction. Fitting vertices to local attributes with a quadratic error function (QEF) preserves sharp features without global completion. Oriented-field reconstruction enforces watertight topology but may smooth high-curvature ridges and attenuate fine details.
+
+\bigskip
+
+%%%% Ablation Study 2
+\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branch. As shown in Table~\ref{table_multi_condition_ablation}, adding TP improved all four metrics, but to very different extents: Margin P95 dropped by about \(40\%\), whereas HD95 barely changed. The small gains in the overall surface metrics are expected, since the cervical margin and antagonist dentition already provide implicit positional cues; the large Margin P95 drop shows that explicit TP information acts mainly at the cervical boundary. Qualitatively, removing TP reduced occlusal-surface detail and made the morphology less organized, with larger prediction-to-reference distances in the yellow regions of Fig.~\ref{fig:ablation_toothnum}.
+
+
+\begin{table*}[t]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Leave-one-out ablation of the dental conditioning inputs.}
     \label{table_multi_condition_ablation}
@@ -624,6 +624,8 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
   \caption{\textbf{Qualitative effect of tooth-position conditioning.} Generated crowns without and with tooth-position (TP) conditioning are compared against the reference crown (RC), with deviation maps color-coded by prediction-to-RC distance.}
   \label{fig:ablation_toothnum}
 \end{figure*}
+
+\bigskip
 
 %%%% Ablation Study 3
 \textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we omitted the antagonist input (I-Opposing) while keeping all other settings, including the shared coordinate frame, unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology but reduced the F-score, indicating poorer local surface coverage. Consistently, Fig.~\ref{fig:ablation_occlusion} maps the spatial distribution of crown--antagonist signed distances in I-Opposing, revealing expanded interpenetration regions and altered contact areas. These findings support the contribution of explicit antagonist conditioning to static interarch spatial modeling.
@@ -684,15 +686,14 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 %% 4.4.3 Discussion
 \subsubsection{Discussion}\label{subsubsec4_4_3}
 
+\hspace{2em}Automated posterior crown generation is significant for digital restorative dentistry because it could reduce the manual effort required for template adjustment and improve the consistency of patient-specific designs. The proposed method achieved the lowest surface-distance, margin, and penetration errors among the evaluated methods, and 79.2\% of technician ratings indicated that the generated crowns required no or only minor modifications. The ablation results suggest that these improvements arise from separating global support prediction from local feature generation, using signed-distance and normal cues to describe local surfaces, and incorporating margin and antagonist information at different spatial scales. Nevertheless, inadequate preparations, incomplete scans, and atypical morphologies remain challenging, and localized pit-and-fissure artifacts and sliver faces may occur; together with the non-unique nature of technician-designed references, these limitations require generated crowns to be treated as CAD drafts requiring inspection rather than fabrication-ready restorations (Fig.~\ref{fig:false_cases}).
+
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.7\linewidth]{./figures/false_cases/merged_heatmaps_annotated.png}
     \caption{\textbf{Failure cases.} Columns show the final generated crown and the reference crown, each with and without the surrounding dental arch; rows correspond to four representative cases. Red dashed circles mark deep closed concavities in the occlusal pits and fissures.}
     \label{fig:false_cases}
 \end{figure*}
-
-\hspace{2em}Automated posterior crown generation is significant for digital restorative dentistry because it could reduce the manual effort required for template adjustment and improve the consistency of patient-specific designs. The proposed method achieved the lowest surface-distance, margin, and penetration errors among the evaluated methods, and 79.2\% of technician ratings indicated that the generated crowns required no or only minor modifications. The ablation results suggest that these improvements arise from separating global support prediction from local feature generation, using signed-distance and normal cues to describe local surfaces, and incorporating margin and antagonist information at different spatial scales. Nevertheless, inadequate preparations, incomplete scans, and atypical morphologies remain challenging, and localized pit-and-fissure artifacts and sliver faces may occur; together with the non-unique nature of technician-designed references, these limitations require generated crowns to be treated as CAD drafts requiring inspection rather than fabrication-ready restorations (Fig.~\ref{fig:false_cases}).
-
 
 %% 5
 \section{Conclusion}\label{sec5}

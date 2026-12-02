@@ -338,7 +338,7 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 
 \bigskip
 
-\textbf{Neighborhood Condition $N(\hat{O})$.} For each query coordinate \(q\), the Feature Flow encoder retrieves nearby maxillary, mandibular, and margin points. An MLP encodes each neighbor's relative offset, distance, and surface normal. At inference, descriptors at the generated support form \(N(\hat{O})\), providing local context to Feature Flow.
+\textbf{Neighborhood Condition $N(\hat{O})$.} For each query coordinate \(q\), the Feature Flow encoder retrieves nearby points from both arches and the margin line. An MLP encodes their relative offsets, distances, and normals, with zero-filled normal channels for margin points. At inference, these descriptors form \(N(\hat{O})\) on the generated support.
 
 \begin{figure*}[t]  % [t] 表示尽量放在页面顶部
     \centering % 图片居中

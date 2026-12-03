@@ -104,6 +104,7 @@
 \usepackage{amssymb}
 \usepackage{bm}
 \usepackage[hidelinks]{hyperref}
+\usepackage{placeins}
 
 \begin{document}
 \begin{frontmatter}
@@ -185,13 +186,13 @@ organization={Zhejiang University},
 
 %% Abstract
 \begin{abstract}
-Personalized dental crown design is central to digital restorative workflows, yet conventional computer-aided design (CAD) relies on iterative, operator-dependent template adjustments. While deep learning has automated parts of this workflow, it still struggles to reconcile high-frequency anatomical fidelity with margin conformity and occlusal constraints. To address these limitations, we propose a case-conditioned generative framework that directly produces posterior single-crown meshes from full-arch maxillary and mandibular scans, a three-dimensional preparation margin line, and the FDI tooth designation. The approach employs a Flexible Dual Grid (FDG) representation with oriented signed-distance and surface-normal fields, while a sparse variational autoencoder (VAE) compresses high-resolution geometry into a compact latent space. Structure Flow and Feature Flow then sequentially generate crown occupancy and local surface features. Multiscale dental conditioning and surface supervision improve fine anatomical detail and margin-region fidelity. Evaluation on an in-house dataset showed that the proposed method achieved the lowest \(L_1\) Chamfer distance among the evaluated methods (\(0.126 \pm 0.027\,\mathrm{mm}\)), demonstrating improved geometric fidelity and spatial compatibility. Independent technician assessments further supported the usability of the generated crowns as CAD drafts for posterior single-crown restorations.
+Personalized dental crown design is central to digital restorative workflows, yet conventional computer-aided design (CAD) relies on iterative, operator-dependent template adjustments. While deep learning has automated parts of this workflow, it still struggles to reconcile high-frequency anatomical fidelity with margin conformity and occlusal constraints. To address these limitations, we propose a case-conditioned generative framework that directly produces posterior single-crown meshes from full-arch maxillary and mandibular scans, a three-dimensional preparation margin line, and the Fédération Dentaire Internationale (FDI) tooth designation. The approach employs a Flexible Dual Grid (FDG) representation with oriented signed-distance and surface-normal fields, while a sparse variational autoencoder (VAE) compresses high-resolution geometry into a compact latent space. Structure Flow and Feature Flow then sequentially generate crown occupancy and local surface features. Multiscale dental conditioning and surface supervision improve fine anatomical detail and margin-region fidelity. Evaluation on an in-house dataset showed that the proposed method achieved the lowest \(L_1\) Chamfer distance among the evaluated methods (\(0.126 \pm 0.027\,\mathrm{mm}\)), demonstrating improved geometric fidelity and spatial compatibility. Independent technician assessments further supported the usability of the generated crowns as CAD drafts for posterior single-crown restorations.
 \end{abstract}
 
-%%Graphical abstract
-\begin{graphicalabstract}
-%\includegraphics{grabs}
-\end{graphicalabstract}
+% %%Graphical abstract
+% \begin{graphicalabstract}
+% %\includegraphics{grabs}
+% \end{graphicalabstract}
 
 %%Research highlights
 \begin{highlights}
@@ -220,13 +221,17 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 \section{Introduction}\label{sec1}
 \setlength{\parindent}{0pt}
 
-\hspace{2em}Designing the external morphology of tooth-supported posterior single crowns is a central task in digital restorative dentistry, which poses a challenging conditional three-dimensional shape generation problem~\cite{neupane2026high,chen2026sv,han2027progressive}. The crown must accurately reproduce fine anatomical features such as cusps, ridges, grooves, and fossae, maintain a continuous cervical contour along the manually delineated three-dimensional preparation margin, and preserve appropriate spatial relationships with adjacent and opposing teeth under static occlusion. The prevailing manual design workflow is labor-intensive and inefficient, hindering more customized and widespread clinical application.
+\hspace{2em}Designing the external morphology of tooth-supported posterior single crowns is a central task in digital restorative dentistry, which poses a challenging conditional three-dimensional shape generation problem~\cite{neupane2026high,Tian2026MCSP,Wei2026MADCrowner,han2027progressive}. The crown must accurately reproduce fine anatomical features such as cusps, ridges, grooves, and fossae, maintain a continuous cervical contour along the manually delineated three-dimensional preparation margin, and preserve appropriate spatial relationships with adjacent and opposing teeth under static occlusion. The prevailing manual design workflow is labor-intensive and inefficient, hindering more customized and widespread clinical application.
 
-\hspace{2em}Data-driven crown design has progressed from occlusal surface reconstruction using two-dimensional depth maps to three-dimensional methods that incorporate case-specific anatomy and boundary information~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer, xue2026SVGS}. In general-purpose three-dimensional generation, flow matching learns transformations between distributions~\cite{lipman2023flow}, and sparse latent representations separate global structure from local geometric features~\cite{Xiang2025TRELLIS,xiang2026native}. Restricting computation to surface neighborhoods further reduces the cost of high-resolution synthesis~\cite{He2025SparseFlex,wu2026direct3d}.
+\hspace{2em}Data-driven crown design has progressed from occlusal surface reconstruction using two-dimensional depth maps to three-dimensional methods that incorporate case-specific anatomy and boundary information~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer}. In general-purpose three-dimensional generation, flow matching learns transformations between distributions~\cite{lipman2023flow}, and sparse latent representations separate global structure from local geometric features~\cite{Xiang2025TRELLIS,xiang2026native}. Restricting computation to surface neighborhoods further reduces the cost of high-resolution synthesis~\cite{He2025SparseFlex,wu2026direct3d}.
 
 \hspace{2em}Despite these advances, posterior crown generation remains fundamentally an under-constrained inference problem over high-resolution anatomical geometry. The preparation margin and surrounding dentition provide only sparse and heterogeneous evidence, from which a distribution of crown morphologies simultaneously satisfying fine occlusal anatomy, cervical-boundary conformity, and dentition-level spatial relationships must be inferred~\cite{Ye2026CrownFusion}. Existing methods, however, capture only parts of this conditional distribution, trading high-frequency detail, boundary conformity, and computational tractability against one another and frequently yielding geometrically plausible crowns that violate marginal, occlusal, or proximal constraints.
 
-\hspace{2em}Unlike previous methods, we develop a unified generative framework that couples high-resolution surface modeling with multiscale patient-specific conditioning. The sparse Flexible Dual Grid (FDG) encodes signed distances and oriented normals near the crown surface, overcoming the resolution--cost bottleneck of dense volumetric representations. Structure Flow and Feature Flow decouple global support prediction from local feature synthesis, while multiscale dental conditioning and dual-level supervision coordinate fine anatomy with marginal and dentition-level spatial constraints. These designs enable the generation of geometrically faithful and spatially compatible patient-specific crowns. Experimental results demonstrate that the generated crowns achieve lower geometric error and better spatial compatibility than the evaluated baselines, with favorable usability ratings from experienced dental technicians.
+\hspace{2em}Unlike previous methods, we develop a unified generative framework that couples high-resolution surface modeling with multiscale patient-specific conditioning. The sparse Flexible Dual Grid (FDG) encodes signed distances and oriented normals near the crown surface, overcoming the resolution bottleneck of dense volumetric representations. Structure Flow and Feature Flow decouple global support prediction from local feature synthesis, while multiscale dental conditioning and dual-level supervision coordinate fine anatomy with marginal and dentition-level spatial constraints. These designs enable the generation of geometrically faithful and spatially compatible patient-specific crowns. Experimental results demonstrate that our method reduced margin error by at least 37.8\% and lowered the severe-penetration rate relative to all evaluated baselines.
+
+% , with 79.2\% of ratings from experienced dental technicians indicating that the generated crowns required no or only minor modifications.
+
+% that the generated crowns required at most minor modifications and thus supporting their use as initial templates for CAD refinement.
 
 \hspace{2em}The main contributions of this paper are summarized as follows:
 
@@ -234,7 +239,7 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 
 \hspace{1em}• Develop a two-stage conditional flow-matching framework comprising Structure Flow and Feature Flow, which model sparse occupancy and local geometric features, respectively. Dual-level supervision in the latent space and on decoded surfaces preserves geometric details and surface continuity.
 
-\hspace{1em}• Propose multiscale dental conditioning for both flow stages. Global and voxel-aligned features encode the arches and margin line, with the FDI embedding in the global condition. Feature Flow additionally exploits point neighborhoods around each query coordinate for local context.
+\hspace{1em}• Propose multiscale dental conditioning for both flow stages. Global and voxel-aligned features encode the arches and margin line, with the tooth-position embedding in the global condition. Feature Flow additionally exploits point neighborhoods around each query coordinate for local context.
 
 % \hspace{1em}• Validate the method through geometric evaluations and independent technician assessments on an in-house dataset. Compared with the baselines, it achieves better geometric consistency and spatial compatibility, with favorable ratings for design quality and laboratory usability.
 
@@ -252,9 +257,9 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 
 \hspace{2em}Previous learning-based methods often formulate crown design as two-dimensional occlusal-surface reconstruction. DentalRecNet uses occlusal depth projections and dual discriminators to reconstruct defects in mandibular first molars~\cite{Tian2022DentalRecNet}. However, this representation loses geometric information from axial surfaces, cervical margins, and occluded regions, while image-space metrics cannot adequately characterize the crown's three-dimensional relationship with the surrounding dentition.
 
-\hspace{2em}Among these approaches, point-cloud completion and point-to-mesh methods predict crown points and surface normals from preparation and antagonist inputs, followed by differentiable surface reconstruction to obtain the final mesh~\cite{Yang2025DCrownFormerPlus}. Voxel-based methods incorporate curvature, margin, and FDI tooth-position information into volumetric crown generation~\cite{Wei2025VBCD}. Template-deformation methods combine cervical-margin information with multiscale anatomical conditioning and coarse-to-fine deformation of an initial tooth template~\cite{Wei2026MADCrowner}. These approaches demonstrate the value of dental context and boundary information; however, they remain subject to trade-offs involving sampling resolution, surface reconstruction, template dependence, local anatomical detail, and computational cost.
+\hspace{2em}Among these approaches, point-cloud completion and point-to-mesh methods predict crown points and surface normals from preparation and antagonist inputs, followed by differentiable surface reconstruction to obtain the final mesh~\cite{Yang2025DCrownFormerPlus}. Voxel-based methods incorporate curvature, margin, and Fédération Dentaire Internationale (FDI) tooth-position information into volumetric crown generation~\cite{Wei2025VBCD}. Template-deformation methods combine cervical-margin information with multiscale anatomical conditioning and coarse-to-fine deformation of an initial tooth template~\cite{Wei2026MADCrowner}. These approaches demonstrate the value of dental context and boundary information; however, they remain subject to trade-offs involving sampling resolution, surface reconstruction, template dependence, local anatomical detail, and computational cost.
 
-\hspace{2em}Implicit-field and diffusion models have further advanced dental shape completion. ToothDIT constructs individualized implicit templates from complete anterior-tooth morphology, whereas ToothCraft performs conditional diffusion over signed-distance-function voxels~\cite{Pukanec2026ToothCraft}. Several other studies investigate point-cloud completion and generative restoration for dental crowns~\cite{Ying2026Tooth3dNet,Shu2026AIDrivenCrown,Zhao2026ToothGAN,tian2026DM-CFO}. However, anterior-tooth template or synthetic-data evaluations may limit applicability to posterior crowns with prepared abutments and surrounding dentition.
+\hspace{2em}Implicit-field and diffusion models have further advanced dental shape completion. ToothDIT constructs individualized implicit templates from complete anterior-tooth morphology~\cite{chen2024precise}, whereas ToothCraft performs conditional diffusion over signed-distance-function voxels~\cite{Pukanec2026ToothCraft}. Several other studies investigate point-cloud completion and generative restoration for dental crowns~\cite{Ying2026Tooth3dNet,Shu2026AIDrivenCrown,Zhao2026ToothGAN,tian2026DM-CFO}. However, anterior-tooth template or synthetic-data evaluations may limit applicability to posterior crowns with prepared abutments and surrounding dentition.
 
 %% 2.2
 \subsection{High-Resolution Three-Dimensional Geometry Generation}\label{subsec2_2}
@@ -266,7 +271,7 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 %% 2.3
 \subsection{Dental Spatial Conditioning and Evaluation}\label{subsec2_3}
 
-\hspace{2em}Dental conditions serve distinct roles in crown generation. The three-dimensional preparation-margin line provides a boundary reference for the cervical contour; adjacent teeth and the opposing dentition provide proximal and static geometric constraints, respectively; and the FDI tooth designation supplies tooth-type and arch-related morphological priors. Hierarchical features and bidirectional sequence modeling also help delineate individual teeth in dental images~\cite{zhao2026innovative}. Prior crown-generation methods incorporate selected conditions at the input, loss, or post-processing stages~\cite{Wei2026MADCrowner,Yang2025DCrownFormerPlus,Wei2025VBCD}. However, existing studies have yet to consistently integrate tooth-position semantics, dentition-level spatial correspondences, and margin-neighborhood geometry within a unified multiscale framework.
+\hspace{2em}Dental conditions serve distinct roles in crown generation. The three-dimensional preparation-margin line provides a boundary reference for the cervical contour; adjacent teeth and the opposing dentition provide proximal and static geometric constraints, respectively; and the FDI tooth designation supplies tooth-type and arch-related morphological priors. Hierarchical features and bidirectional sequence modeling also help delineate individual teeth in dental images~\cite{zhao2026innovative}. Prior crown-generation methods incorporate selected conditions at the input, loss, or post-processing stages~\cite{Yang2025DCrownFormerPlus,Wei2025VBCD}. However, existing studies have yet to consistently integrate tooth-position semantics, dentition-level spatial correspondences, and margin-neighborhood geometry within a unified multiscale framework.
 
 \hspace{2em}Crown-design evaluation should jointly assess geometric fidelity, dental spatial compatibility, and laboratory usability. Prior studies report distance-based measures of surface deviation~\cite{Ying2026Tooth3dNet}, margin segmentation accuracy and proximal contact area~\cite{Wei2026MADCrowner}, antagonist proximity and surface intersections~\cite{Ye2026CrownFusion}, and design time and dentist ratings~\cite{Bae2026CrownGen}. Differences in distance definitions, coordinate normalization, and numerical scaling can make direct comparisons across studies misleading~\cite{Pukanec2026ToothCraft}. We therefore combine surface-distance, margin, and static geometric-proximity metrics with technician assessments to evaluate overall geometry, margin fidelity, spatial relationships, and required modifications.
 
@@ -285,7 +290,7 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 %% 3.1
 \subsection{Overview}\label{subsec3_1}
 
-\hspace{2em}Fig.~\ref{fig:figure_overall_architecture} illustrates the overall framework, which takes registered maxillary and mandibular scans, a three-dimensional margin line, and the FDI tooth designation as input and generates a CAD draft mesh of the external crown. The following subsections detail representation learning, multiscale dental conditioning, two-stage generation, and training objectives.
+\hspace{2em}Fig.~\ref{fig:figure_overall_architecture} illustrates the overall framework, which takes registered maxillary and mandibular scans, a three-dimensional margin line, and the FDI tooth designation as input and generates a computer-aided design (CAD) draft mesh of the external crown. The following subsections detail representation learning, multiscale dental conditioning, two-stage generation, and training objectives.
 
 %% 3.2
 \subsection{Sparse Geometric Encoding}\label{subsec3_2}
@@ -338,7 +343,7 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 
 \bigskip
 
-\textbf{Neighborhood Condition $N(\hat{O})$.} For each query coordinate \(q\), the Feature Flow encoder retrieves nearby maxillary, mandibular, and margin points. An MLP encodes each neighbor's relative offset, distance, and surface normal. At inference, descriptors at the generated support form \(N(\hat{O})\), providing local context to Feature Flow.
+\textbf{Neighborhood Condition $N(\hat{O})$.} For each query coordinate \(q\), the Feature Flow encoder retrieves nearby points from both arches and the margin line. An MLP encodes their relative offsets, distances, and normals, with zero-filled normal channels for margin points. At inference, these descriptors form \(N(\hat{O})\) on the generated support.
 
 \begin{figure*}[t]  % [t] 表示尽量放在页面顶部
     \centering % 图片居中
@@ -355,17 +360,50 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 %% 3.4.1
 \subsubsection{Structure Flow}\label{subsec3_4_1}
 
-\hspace{2em}Structure Flow generates the sparse support for subsequent feature generation (Fig.~\ref{fig:figure_feature_condition_detail}, top). The multiscale encoder maps the maxillary, mandibular, and margin inputs to global and spatial features, with the FDI embedding incorporated into the global condition. These features reach the Structure Diffusion Transformer (DiT)~\cite{peebles2023scalable} via two pathways. The projected global condition and coarse voxel tokens provide case-level and spatial context for dental cross-attention. Spatial features are also pooled onto the latent grid and linearly projected into each DiT block.
+\hspace{2em}Structure Flow generates the sparse support for subsequent feature generation (Fig.~\ref{fig:figure_feature_condition_detail}, top). The multiscale encoder maps the maxillary, mandibular, and margin inputs to global and spatial features, with the FDI embedding incorporated into the global condition. In the structure branch, a diffusion transformer (DiT)~\cite{peebles2023scalable} receives these features through two pathways. The projected global condition and coarse voxel tokens provide case-level and spatial context for dental cross-attention. Spatial features are also pooled onto the latent grid and linearly projected into each DiT block.
 
-\hspace{2em}The noisy structural latent \(\hat{x}_t^S\) is flattened into tokens. Structure DiT processes these tokens through time-modulated self-attention, dental cross-attention, and feed-forward layers. Within each block, aligned features are added to the cross-attention residual. The output projection maps the tokens back to the latent grid to predict the velocity field. The ordinary differential equation (ODE) solver integrates this field from Gaussian noise to obtain \(\hat{x}_O^S\). Here, \(\hat{x}_t^S\) is the noisy latent at flow time \(t\), and \(\hat{x}_O^S\) is the denoised latent, taken as the ODE trajectory endpoint rather than a one-step estimate. After denormalization, the frozen structure decoder (S-Dec)~\cite{Xiang2025TRELLIS,xiang2026native}, distinct from the VAE decoder that reconstructs FDG attributes (Sec.~\ref{subsubsec3_2_2}), converts the latent into occupancy scores. Occupancy selection produces the active support \(\hat{O}\), which defines the coordinates for Feature Flow.
+\hspace{2em}The noisy structural latent \(x_t^S\) is flattened into tokens. Structure DiT processes these tokens through time-modulated self-attention, dental cross-attention, and feed-forward layers. Within each block, aligned features are added to the cross-attention residual. The output projection maps the tokens back to the latent grid to predict the velocity field. The ordinary differential equation (ODE) solver integrates this field from Gaussian noise to obtain \(\hat{x}_0^S\). Here, \(x_t^S\) is the noisy latent at flow time \(t\), and \(\hat{x}_0^S\) is the denoised latent, taken as the ODE trajectory endpoint rather than a one-step estimate. After denormalization, the frozen structure decoder (S-Dec)~\cite{Xiang2025TRELLIS,xiang2026native}, distinct from the VAE decoder that reconstructs FDG attributes (Sec.~\ref{subsubsec3_2_2}), converts the latent into occupancy scores. Occupancy selection produces the active support \(\hat{O}\), which defines the coordinates for Feature Flow.
 
 %% 3.4.2
 \subsubsection{Feature Flow}\label{subsec3_4_2}
 
 \hspace{2em}Feature Flow generates local latent features on the active support via condition fusion, Feature DiT, and ODE integration (Fig.~\ref{fig:figure_feature_condition_detail}, bottom). It operates on the support \(S\) at \(q\in S\), with \(S=O\) in training and \(S=\hat{O}\) at inference. Noisy features \(x_t^F(q)\) first pass through a residual adapter. In the residual-injection branch, linear maps project the global condition and voxel features at \(q\). In the local-modulation branch, MLPs fuse the neighborhood descriptor \(N(\cdot)\) with structural context from axial occupancy at each query position. Both branches add to the adapted features, forming fused tokens that combine dental and structural context.
 
-\hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support--feature representation.
+\hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support-feature representation. Algorithm~\ref{alg:two_stage_cfm} summarizes the procedure; training and inference differ only in the support used by Feature Flow.
 
+\begin{algorithm}[htbp]
+\caption{Two-stage conditional flow matching for crown generation.}
+\label{alg:two_stage_cfm}
+\SetAlgoLined
+\DontPrintSemicolon
+\SetKwInOut{Notation}{Notation}
+\renewcommand{\baselinestretch}{1}\scriptsize\selectfont
+
+\KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, and support $O$ for training}
+\KwOut{Predicted latent $\hat Z=(\hat O,\hat F)$ and mesh $\hat M$}
+\Notation{$O,\hat O$: reference/predicted active supports; $S$: support for Feature Flow ($S=O$ in training, $S=\hat O$ at inference), fixed during integration.}
+\Notation{$x_t^S,x_t^F$: noisy latents; $v_{\theta_S},v_{\theta_F}$: velocity fields; $\Phi$: ODE solver ($t=1\to0$); $\mathrm{S\!-\!Dec},\mathrm{Dec}_{\psi}$: frozen decoders; $\mathrm{Fuse},A(q)$: Sec.~\ref{subsec3_4_2}.}
+
+\textbf{Phase 1: Structure Flow}\;
+$x_1^S\leftarrow\epsilon_S\sim\mathcal N(0,I)$\;
+\For{$t=1$ \KwTo $0$}{
+  $v_t^S\leftarrow v_{\theta_S}(x_t^S,t;G_S,V_S)$\;
+  $x_{t-\Delta t}^S\leftarrow\Phi(x_t^S,v_t^S,t,\Delta t)$\;
+}
+$\hat x_0^S\leftarrow x_0^S$; $O_{\rm sc}\leftarrow\mathrm{S\!-\!Dec}(\hat x_0^S)$\;
+$\hat O\leftarrow\{c:O_{\rm sc}(c)>\tau_{\rm occ}\}$\;
+\textbf{Phase 2: Feature Flow}\;
+$S\leftarrow O$ in training, $S\leftarrow\hat O$ at inference\;
+$x_1^F(q)\leftarrow\epsilon_F(q)\sim\mathcal N(0,I)$, $q\in S$\;
+\For{$t=1$ \KwTo $0$}{
+  $h_t^F(q)\leftarrow\mathrm{Fuse}(x_t^F(q),G_F,V_F(q),N(q;S),A(q))$, $q\in S$\;
+  $v_t^F\leftarrow v_{\theta_F}(h_t^F,t;G_F,V_F)$\;
+  $x_{t-\Delta t}^F(q)\leftarrow\Phi(x_t^F(q),v_t^F(q),t,\Delta t)$, $q\in S$\;
+}
+$\hat F\leftarrow\{x_0^F(q):q\in S\}$; $\hat Z\leftarrow(\hat O,\hat F)$\;
+$\hat M\leftarrow\mathrm{Dec}_{\psi}(\hat Z)$\;
+\Return{$\hat Z$, $\hat M$}\;
+\end{algorithm}
 
 %% 3.5
 \subsection{Training Objectives}\label{subsec3_5}
@@ -413,13 +451,13 @@ v_{\theta_S}(x_t^S,t;G_S,V_S),u_t^S
 where \(v_{\theta_S}\) is the Structure DiT velocity field with parameters \(\theta_S\), conditioned on the features \(G_S, V_S\). The target \(x_0^S\), noisy \(x_t^S\), and velocity \(u_t^S\) follow Eq.~\eqref{eq:flow_training_path}, with \(x_0^S\) obtained by encoding the binary occupancy mask of \(O\) with the frozen structure encoder (S-Enc), the counterpart of S-Dec, followed by normalization. MSE averages over latent entries.
 
 
-\hspace{2em}Feature Flow minimizes a flow-matching (FM) loss on the reference support with latent and decoded supervision:
+\hspace{2em}Feature Flow minimizes a flow-matching loss \(L_{\mathrm{FM}}\) on the reference support with latent and decoded supervision:
 \begin{equation}
 L_{\mathrm{Feature}}=L_{\mathrm{FM}}+\lambda_1L_{\mathrm{rec}}
 +\lambda_2L_{\mathrm{grad}}+\lambda_3L_{\mathrm{dec}}+\lambda_4L_{\mathrm{end}},
 \label{eq:feature_training_objective}
 \end{equation}
-where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{FM}}\) applies time-weighted MSE to \(v\). Inverting the flow-matching path for \(x_0\) gives the one-step estimate \(\hat{x}_0=(1-\sigma)x_t-[\sigma+(1-\sigma)t]v\); it enters only the auxiliary losses, while the generation output is the ODE endpoint at \(t=0\). \(L_{\mathrm{rec}}\) and \(L_{\mathrm{grad}}\) compare \(\hat{x}_0\) with \(x_0\) in value and axial-neighbor differences via \((1-t)\)-weighted MSE; the velocity and reconstruction terms also use normalized target-neighborhood weights. \(L_{\mathrm{dec}}\) supervises frozen-VAE decodings of \(\hat{x}_0\) and \(x_0\) with \((1-t)\)-weighted detail, neighborhood, and distance--normal penalties and BCE on signs, intersections, and subdivision. \(L_{\mathrm{end}}\) is the Euler-endpoint MSE to \(x_0\).
+where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{FM}}\) applies time-weighted MSE to \(v\). Inverting the flow-matching path for \(x_0\) gives the one-step estimate \(\hat{x}_0=(1-\sigma)x_t-[\sigma+(1-\sigma)t]v\); it enters only the auxiliary losses, while the generation output is the ODE endpoint at \(t=0\). \(L_{\mathrm{rec}}\) and \(L_{\mathrm{grad}}\) compare \(\hat{x}_0\) with \(x_0\) in value and axial-neighbor differences via \((1-t)\)-weighted MSE; the velocity and reconstruction terms also use normalized target-neighborhood weights. \(L_{\mathrm{dec}}\) supervises the frozen VAE outputs with detail, neighborhood, distance, and normal penalties, together with BCE terms for sign, intersection, and subdivision predictions. \(L_{\mathrm{end}}\) is the Euler-endpoint MSE to \(x_0\).
 
 %% 4
 \section{Experiments and Discussion}\label{sec4}
@@ -434,7 +472,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 %% 4.2
 \subsection{Evaluation Metrics}\label{subsec4_2}
 
-\hspace{2em}To assess geometric consistency, predicted and reference crowns were compared in the shared coordinate frame after identical segmentation, sampling, and post-processing, preserving positional errors and spatial relationships with the margin line and antagonist dentition. Following cited protocols~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer,Yang2025DCrownFormerPlus,Wei2025VBCD}, surface-level agreement was measured by symmetric Chamfer distance (\(\mathrm{CD}\text{-}L_1\); mean bidirectional nearest-neighbor distance) and 95th-percentile Hausdorff distance (\(\mathrm{HD95}\); larger directional percentile), with lower values indicating closer agreement. Surface coverage was measured by the F-score, the harmonic mean of precision and recall within \(0.10\,\mathrm{mm}\), with higher values indicating better coverage. Margin-region fidelity was measured by margin-to-surface 95th-percentile distance (Margin P95), the one-directional distance from sampled margin points to the generated surface, reflecting surface proximity to the input margin line. Occlusal compatibility was measured by the severe-penetration rate, the proportion of evaluable cases with minimum crown--antagonist signed distance below \(-0.10\,\mathrm{mm}\) under static occlusion. These metrics evaluate external crown morphology only and do not establish internal fit, dynamic occlusal performance, or patient outcomes.
+\hspace{2em}To assess geometric consistency, predicted and reference crowns were compared in the shared coordinate frame after identical segmentation, sampling, and post-processing, preserving positional errors and spatial relationships with the margin line and antagonist dentition. Following cited protocols~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer,Yang2025DCrownFormerPlus,Wei2025VBCD}, surface-level agreement was measured by symmetric Chamfer distance (\(\mathrm{CD}\text{-}L_1\); mean bidirectional nearest-neighbor distance) and 95th-percentile Hausdorff distance (\(\mathrm{HD95}\); larger directional percentile), with lower values indicating closer agreement. Surface coverage was measured by the F-score, the harmonic mean of precision and recall within \(0.10\,\mathrm{mm}\), with higher values indicating better coverage. Margin-region fidelity was measured by margin-to-surface 95th-percentile distance (Margin P95), the one-directional distance from sampled margin points to the generated surface, reflecting surface proximity to the input margin line. Occlusal compatibility was measured by the severe-penetration rate, the proportion of evaluable cases with a minimum signed crown-to-antagonist distance below \(-0.10\,\mathrm{mm}\) under static occlusion. These metrics evaluate external crown morphology only and do not establish internal fit, dynamic occlusal performance, or patient outcomes.
 
 %% 4.3
 \subsection{Implementation Details}\label{subsec4_3}
@@ -448,7 +486,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \label{fig:method_comparison_preview}
 \end{figure*}
 
-\hspace{2em}For the two flow networks, Transformer blocks used rotary embeddings and memory-efficient exact attention~\cite{Su2024RoFormer,Dao2022FlashAttention}, with the sparse VAE frozen and rank-32 LoRA~\cite{hu2022lora} applied to Feature Flow. Flow training used \(\sigma=10^{-5}\), auxiliary weights \((0.6,0.35,3.0,0.5)\) for the Feature Flow objective, and velocity weighting \((1+2t^4)/1.4\). At inference, one candidate per case was generated with a fixed seed, using 50 steps with the Heun and Euler solvers, respectively, and a classifier-free guidance scale of 3.0~\cite{Ho2022ClassifierFree}. The frozen VAE decoded latents into oriented signed-FDG attributes for direct mesh extraction, followed by mesh cleanup and checks of watertightness, orientation consistency, genus-0 topology, and geometric validity.
+\hspace{2em}For the two flow networks, Transformer blocks used rotary embeddings and memory-efficient exact attention~\cite{Su2024RoFormer,Dao2022FlashAttention}, with the sparse VAE frozen and rank-32 low-rank adaptation (LoRA)~\cite{hu2022lora} applied to Feature Flow. Flow training used \(\sigma=10^{-5}\), auxiliary weights \((0.6,0.35,3.0,0.5)\) for the Feature Flow objective, and velocity weighting \((1+2t^4)/1.4\). At inference, one candidate per case was generated with a fixed seed, using 50 steps with the Heun and Euler solvers, respectively, and a classifier-free guidance scale of 3.0~\cite{Ho2022ClassifierFree}. The frozen VAE decoded latents into oriented signed-FDG attributes for direct mesh extraction, followed by mesh cleanup and checks of watertightness, orientation consistency, genus-0 topology, and geometric validity. Only meshes passing these checks were used in the evaluation and figures.
 
 %% 4.4
 \subsection{Results and Analysis}\label{subsec4}
@@ -494,25 +532,11 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \begin{figure*}[htbp]
     \centering
     \includegraphics[width=0.9\linewidth]{./figures/figure5_technician_score_distribution.pdf}
-    \caption{\textbf{Technician assessment of generated crown designs.} Each stacked bar shows one technician's rating distribution over the same 80 generated crowns; right-hand labels give the percentage requiring no or minor modification.}
+    \caption{\textbf{Technician assessment of generated crown designs.} Each stacked bar shows one technician's rating distribution over the same 80 generated crowns; right-hand labels give the percentage of ratings requiring no or minor modification.}
     \label{fig:technician_evaluation}
 \end{figure*}
 
-\textbf{Technician and Workflow Evaluation.} We consecutively included 80 additional posterior single-crown cases meeting prespecified criteria, with no overlap with the training, validation, or test sets. Eligible cases required complete maxillary and mandibular scans, a clearly delineated preparation margin, an FDI designation, and valid occlusal registration. Three dental technicians, each with at least five years of crown design experience, independently evaluated all 80 generated crowns. Each technician rated every crown using a five-level ordinal scale: 1 (unusable), 2 (major modification), 3 (moderate modification), 4 (minor modification), and 5 (no modification). Score distributions were summarized by technician, and the pooled proportion of scores of 4 or 5 was calculated across all 240 ratings (Fig.~\ref{fig:technician_evaluation}). Overall, 137 ratings (57.1\%) indicated no modification and 53 (22.1\%) indicated minor modification, yielding a combined proportion of 79.2\% (190/240), which ranged from 77.5\% to 81.3\% across technicians. These findings support the usability of the generated crowns as CAD drafts for posterior single-crown restorations.
-
-%% 4.4.2
-\subsubsection{Ablation Study}\label{subsubsec4_4_2}
-
-%%%% Ablation Study 1
-\textbf{Ablation of Oriented Signed-FDG.} This experiment examined the effects of truncated signed distances, oriented normals, and the reconstruction strategy. With all other settings fixed, Table~\ref{tab:table_oriented_signed_fdg_ablation} compares three configurations: standard FDG with direct mesh extraction, oriented signed-FDG with direct mesh extraction (adopted here), and oriented signed-FDG with oriented-field reconstruction. With direct mesh extraction fixed, the oriented representation adds signed distances and oriented normals that distinguish surface sides and constrain local direction; with the distance--normal consistency term in Eq.~\eqref{eq:distance_normal_residual}, these cues yielded lower CD-$L_1$, HD95, and Margin P95 and a higher F-score than standard FDG. With the representation fixed, direct mesh extraction used quadratic error function (QEF) fitting to convert local attributes into a mesh, avoiding global completion while preserving sharp features, and yielded lower HD95 and Margin P95 than oriented-field reconstruction, which may smooth high-curvature ridges and attenuate fine crown details despite enforcing watertight topology.
-
-\bigskip
-
-%%%% Ablation Study 2
-\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branch. As shown in Table~\ref{table_multi_condition_ablation}, adding TP improved all four metrics, but to very different extents: Margin P95 dropped by about \(40\%\), whereas HD95 barely changed. The small gains in the overall surface metrics are expected, since the cervical margin and antagonist dentition already provide implicit positional cues; the large Margin P95 drop shows that explicit TP information acts mainly at the cervical boundary. Qualitatively, removing TP reduced occlusal-surface detail and made the morphology less organized, with larger prediction-to-reference distances in the yellow regions of Fig.~\ref{fig:ablation_toothnum}.
-
-
-\begin{table*}[htbp]
+\begin{table*}[t]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Comparison of FDG representations and surface reconstruction strategies.}
     \label{tab:table_oriented_signed_fdg_ablation}
@@ -549,7 +573,21 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{minipage}
 \end{table*}
 
-\begin{table*}[htbp]
+\textbf{Technician and Workflow Evaluation.} We consecutively included 80 additional posterior single-crown cases meeting prespecified criteria, with no overlap with the training, validation, or test sets. Eligible cases required complete maxillary and mandibular scans, a clearly delineated preparation margin, an FDI designation, and valid occlusal registration. Three dental technicians, each with at least five years of crown design experience, independently evaluated all 80 generated crowns. Each technician rated every crown using a five-level ordinal scale: 1 (unusable), 2 (major modification), 3 (moderate modification), 4 (minor modification), and 5 (no modification). Score distributions were summarized by technician, and the pooled proportion of scores of 4 or 5 was calculated across all 240 ratings (Fig.~\ref{fig:technician_evaluation}). Overall, 137 ratings (57.1\%) indicated no modification and 53 (22.1\%) indicated minor modification, yielding a combined proportion of 79.2\% (190/240), which ranged from 77.5\% to 81.3\% across technicians. These findings support the usability of the generated crowns as CAD drafts for posterior single-crown restorations.
+
+%% 4.4.2
+\subsubsection{Ablation Study}\label{subsubsec4_4_2}
+
+%%%% Ablation Study 1
+\textbf{Ablation of Oriented Signed-FDG.} This experiment assessed the effects of FDG representation and surface reconstruction on the geometric accuracy of generated crowns. Table~\ref{tab:table_oriented_signed_fdg_ablation} compares three configurations under otherwise identical settings. With direct mesh extraction fixed, oriented signed-FDG yielded lower CD-$L_1$, HD95, and Margin P95 and a higher F-score than standard FDG. Truncated signed distances distinguish surface sides, and oriented normals constrain local direction. Standard FDG omits both channels and their losses, including the consistency between distance and normal fields in Eq.~\eqref{eq:distance_normal_residual}, so this comparison captures their joint effect. For oriented signed-FDG, direct extraction yielded lower HD95 and Margin P95 than oriented-field reconstruction. Fitting vertices to local attributes with a quadratic error function (QEF) preserves sharp features without global completion. Oriented-field reconstruction enforces watertight topology but may smooth high-curvature ridges and attenuate fine details.
+
+\bigskip
+
+%%%% Ablation Study 2
+\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branch. As shown in Table~\ref{table_multi_condition_ablation}, adding TP improved all four metrics, but to very different extents: Margin P95 dropped by about \(40\%\), whereas HD95 barely changed. The small gains in the overall surface metrics are expected, since the cervical margin and antagonist dentition already provide implicit positional cues; the large Margin P95 drop shows that explicit TP information acts mainly at the cervical boundary. Qualitatively, removing TP reduced occlusal-surface detail and made the morphology less organized, with larger prediction-to-reference distances in the yellow regions of Fig.~\ref{fig:ablation_toothnum}.
+
+
+\begin{table*}[t]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Leave-one-out ablation of the dental conditioning inputs.}
     \label{table_multi_condition_ablation}
@@ -591,8 +629,10 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
   \label{fig:ablation_toothnum}
 \end{figure*}
 
+\bigskip
+
 %%%% Ablation Study 3
-\textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we omitted the antagonist input (I-Opposing) while keeping all other settings, including the shared coordinate frame, unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology but reduced the F-score, indicating poorer local surface coverage. Consistently, Fig.~\ref{fig:ablation_occlusion} maps the spatial distribution of crown--antagonist signed distances in I-Opposing, revealing expanded interpenetration regions and altered contact areas. These findings support the contribution of explicit antagonist conditioning to static interarch spatial modeling.
+\textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we omitted the antagonist input (I-Opposing) while keeping all other settings, including the shared coordinate frame, unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology but reduced the F-score, indicating poorer local surface coverage. Consistently, Fig.~\ref{fig:ablation_occlusion} maps the spatial distribution of signed distances from the crown to the antagonist in I-Opposing, revealing expanded interpenetration regions and altered contact areas. These findings support the contribution of explicit antagonist conditioning to static interarch spatial modeling.
 
 \begin{figure*}[t]
   \centering
@@ -647,18 +687,17 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{minipage}
 \end{table*}
 
-%% 4.4.3 Discussion
-\subsubsection{Discussion}\label{subsubsec4_4_3}
-
 \begin{figure*}[t]
     \centering
     \includegraphics[width=0.7\linewidth]{./figures/false_cases/merged_heatmaps_annotated.png}
-    \caption{\textbf{Failure cases.} Columns show the generated crown and the reference crown, each with and without the surrounding dental arch; rows correspond to four representative cases. Red dashed circles mark hole-like defects in the occlusal pits and fissures.}
+    \caption{\textbf{Failure cases.} Columns show the final generated crown and the reference crown, each with and without the surrounding dental arch; rows correspond to four representative cases. Red dashed circles mark deep closed concavities in the occlusal pits and fissures.}
     \label{fig:false_cases}
 \end{figure*}
 
-\hspace{2em}Automated posterior crown generation is significant for digital restorative dentistry because it can reduce the manual effort required for template adjustment and improve the consistency of patient-specific designs. The proposed method achieved the lowest surface-distance, margin, and penetration errors among the evaluated methods, and 79.2\% of technician ratings indicated that the generated crowns required no or only minor modifications. The ablation results suggest that these improvements arise from separating global support prediction from local feature generation, using signed-distance and normal cues to describe local surfaces, and incorporating margin and antagonist information at different spatial scales. Nevertheless, inadequate preparations, incomplete scans, and atypical morphologies remain challenging, and localized pit-and-fissure artifacts and sliver faces may occur; together with the non-unique nature of technician-designed references, these limitations require generated crowns to be treated as CAD drafts requiring inspection rather than fabrication-ready restorations (Fig.~\ref{fig:false_cases}).
+%% 4.4.3 Discussion
+\subsubsection{Discussion}\label{subsubsec4_4_3}
 
+\hspace{2em}Automated posterior crown generation is significant for digital restorative dentistry because it reduces manual effort for template adjustment and improves the consistency of patient-specific designs. Relative to the best reimplemented baseline, the proposed method reduced HD95 from \(0.412\) to \(0.315\,\mathrm{mm}\) and Margin P95 from \(0.148\) to \(0.092\,\mathrm{mm}\). These gains corroborate prior evidence on margin and dentition conditioning~\cite{Hosseinimanesh2025PointToMesh,Yang2025DCrownFormerPlus,Wei2025VBCD} and are attributable to two-stage generation, oriented signed-FDG, and multiscale conditioning. In the technician evaluation, 79.2\% of ratings required no or only minor modifications, supporting the use of the generated crowns as CAD drafts. Nevertheless, inadequate preparations, incomplete scans, and atypical morphologies remain challenging, and localized pit-and-fissure artifacts and sliver faces may occur. Together with the non-unique nature of technician-designed references, these limitations indicate that generated crowns still require inspection before fabrication (Fig.~\ref{fig:false_cases}). Future studies will quantify the additional corrections required for these artifacts and measure the technician time needed to refine these drafts.
 
 %% 5
 \section{Conclusion}\label{sec5}
@@ -680,7 +719,7 @@ All authors declare that they have no conflicts of interest regarding the public
 The data that support the findings of this study are available from the corresponding author upon reasonable request.
 
 \section*{Acknowledgements}
-This work was supported by the Natural Science Foundation of Zhejiang Province (No. LZ24F020001), the Opening Foundation of the State Key Laboratory of Oral \& Maxillofacial Reconstruction and Regeneration (NO:2025KA10), and Fujian Key Laboratory of Oral Diseases \& Fujian Provincial Engineering Research Center of Oral Biomaterial \& Institute of oral homeostasis (No. 2026SZA03).
+This work was supported by the Natural Science Foundation of Zhejiang Province (No. LZ24F020001), the Opening Foundation of the State Key Laboratory of Oral \& Maxillofacial Reconstruction and Regeneration (NO. 2025KA10), and Fujian Key Laboratory of Oral Diseases \& Fujian Provincial Engineering Research Center of Oral Biomaterial \& Institute of oral homeostasis (No. 2026SZA03).
 
 \bibliographystyle{elsarticle-num}
 \renewcommand{\bibfont}{\footnotesize}

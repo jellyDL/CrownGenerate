@@ -371,7 +371,7 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 
 \hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support-feature representation. Algorithm~\ref{alg:two_stage_cfm} separates the two modes explicitly: training samples the reference-latent path and evaluates the objectives in Sec.~\ref{subsec3_5_2}, whereas inference integrates the learned velocity fields from Gaussian noise to produce $\hat Z=(\hat O,\hat F)$.
 
-\begin{algorithm}[htbp]
+\begin{algorithm}[!htb]
 \caption{Two-stage conditional flow matching for crown generation.}
 \label{alg:two_stage_cfm}
 \SetAlgoLined

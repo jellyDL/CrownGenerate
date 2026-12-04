@@ -369,7 +369,7 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 
 \hspace{2em}Feature Flow generates local latent features on the active support via condition fusion, Feature DiT, and ODE integration (Fig.~\ref{fig:figure_feature_condition_detail}, bottom). It operates on the support \(S\) at \(q\in S\), with \(S=O\) in training and \(S=\hat{O}\) at inference. Noisy features \(x_t^F(q)\) first pass through a residual adapter. In the residual-injection branch, linear maps project the global condition and voxel features at \(q\). In the local-modulation branch, MLPs fuse the neighborhood descriptor \(N(\cdot)\) with structural context from axial occupancy at each query position. Both branches add to the adapted features, forming fused tokens that combine dental and structural context.
 
-\hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support-feature representation. Algorithm~\ref{alg:two_stage_cfm} summarizes the procedure; training and inference differ only in the support used by Feature Flow.
+\hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support-feature representation. Algorithm~\ref{alg:two_stage_cfm} separates the two modes explicitly: training samples the reference-latent path and evaluates the objectives in Sec.~\ref{subsec3_5_2}, whereas inference integrates the learned velocity fields from Gaussian noise to produce $\hat Z=(\hat O,\hat F)$.
 
 \begin{algorithm}[htbp]
 \caption{Two-stage conditional flow matching for crown generation.}
@@ -379,11 +379,17 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 \SetKwInOut{Notation}{Notation}
 \renewcommand{\baselinestretch}{1}\scriptsize\selectfont
 
-\KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, and support $O$ for training}
-\KwOut{Predicted latent $\hat Z=(S,\hat F)$; at inference, $\hat Z=(\hat O,\hat F)$ and mesh $\hat M$}
-\Notation{$O,\hat O$: reference/predicted active supports; $S$: support for Feature Flow ($S=O$ in training, $S=\hat O$ at inference), fixed during integration.}
+\KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, mode $\mathrm{train}$ or $\mathrm{infer}$, and reference latents $(x_0^S,x_0^F)$ with support $O$ for training}
+\KwOut{Training losses $(L_{\mathrm{Structure}},L_{\mathrm{Feature}})$, or predicted latent $\hat Z=(\hat O,\hat F)$ and mesh $\hat M$ at inference}
+\Notation{$O,\hat O$: reference/predicted active supports; $S$: Feature Flow support ($S=O$ in training, $S=\hat O$ at inference), fixed within each evaluation or integration.}
 \Notation{$x_t^S,x_t^F$: noisy latents; $v_{\theta_S},v_{\theta_F}$: velocity fields; $\Phi$: ODE solver ($t=1\to0$); $\mathrm{S\!-\!Dec},\mathrm{Dec}_{\psi}$: frozen decoders; $\mathrm{Fuse},A(q)$: Sec.~\ref{subsec3_4_2}.}
 
+\eIf{training}{
+  $S\leftarrow O$; sample $t,\epsilon_S,\epsilon_F$\;
+  Construct $(x_t^S,u_t^S)$ and $(x_t^F,u_t^F)$ from the reference latents by Eq.~\eqref{eq:flow_training_path}\;
+  Evaluate $v_{\theta_S}(x_t^S,t;G_S,V_S)$ and $v_{\theta_F}$ on $(x_t^F,S)$ with $N(q;S)$\;
+  \Return{$L_{\mathrm{Structure}},L_{\mathrm{Feature}}$ by Eqs.~\eqref{eq:structure_training_objective} and \eqref{eq:feature_training_objective}}\;
+}{
 \textbf{Phase 1: Structure Flow}\;
 $x_1^S\leftarrow\epsilon_S\sim\mathcal N(0,I)$\;
 \For{$t=1$ \KwTo $0$}{
@@ -393,16 +399,17 @@ $x_1^S\leftarrow\epsilon_S\sim\mathcal N(0,I)$\;
 $\hat x_0^S\leftarrow x_0^S$; $O_{\rm sc}\leftarrow\mathrm{S\!-\!Dec}(\hat x_0^S)$\;
 $\hat O\leftarrow\{c:O_{\rm sc}(c)>\tau_{\rm occ}\}$\;
 \textbf{Phase 2: Feature Flow}\;
-$S\leftarrow O$ in training, $S\leftarrow\hat O$ at inference\;
+$S\leftarrow\hat O$\;
 $x_1^F(q)\leftarrow\epsilon_F(q)\sim\mathcal N(0,I)$, $q\in S$\;
 \For{$t=1$ \KwTo $0$}{
   $h_t^F(q)\leftarrow\mathrm{Fuse}(x_t^F(q),G_F,V_F(q),N(q;S),A(q))$, $q\in S$\;
   $v_t^F\leftarrow v_{\theta_F}(h_t^F,t;G_F,V_F)$\;
   $x_{t-\Delta t}^F(q)\leftarrow\Phi(x_t^F(q),v_t^F(q),t,\Delta t)$, $q\in S$\;
 }
-$\hat F\leftarrow\{x_0^F(q):q\in S\}$; $\hat Z\leftarrow(S,\hat F)$\;
+$\hat F\leftarrow\{x_0^F(q):q\in S\}$; $\hat Z\leftarrow(\hat O,\hat F)$\;
 $\hat M\leftarrow\mathrm{Dec}_{\psi}(\hat Z)$\;
 \Return{$\hat Z$, $\hat M$}\;
+}
 \end{algorithm}
 
 %% 3.5

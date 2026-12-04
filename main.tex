@@ -380,9 +380,10 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 \renewcommand{\baselinestretch}{1}\scriptsize\selectfont
 
 \KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, mode $\mathrm{train}$ or $\mathrm{infer}$, and reference latents $(x_0^S,x_0^F)$ with support $O$ for training}
-\KwOut{Training losses $(L_{\mathrm{Structure}},L_{\mathrm{Feature}})$, or predicted latent $\hat Z=(\hat O,\hat F)$ and mesh $\hat M$ at inference}
+\KwOut{Training losses $(L_{\mathrm{Structure}},L_{\mathrm{Feature}})$, or predicted latent $\hat Z=(\hat O,\hat F)$ and cleaned, quality-checked mesh $\hat M$ at inference}
 \Notation{$O,\hat O$: reference/predicted active supports; $S$: Feature Flow support ($S=O$ in training, $S=\hat O$ at inference), fixed within each evaluation or integration.}
 \Notation{$x_t^S,x_t^F$: noisy latents; $v_{\theta_S},v_{\theta_F}$: velocity fields; $\Phi$: ODE integration only ($t=1\to0$); $\mathrm{Denorm}$: inverse latent normalization before decoding; $\mathrm{S\!-\!Dec},\mathrm{Dec}_{\psi}$: frozen decoders; $\mathrm{Fuse},A(q)$: Sec.~\ref{subsec3_4_2}.}
+\Notation{$\mathrm{Dec}_{\psi}$ returns FDG attributes and triangulation weights; $\mathrm{DirectFDG}$ extracts a candidate mesh; $\mathrm{CleanQC}$ performs cleanup and the Sec.~\ref{subsec4_3} quality checks.}
 
 \eIf{training}{
   $S\leftarrow O$; sample $t,\epsilon_S,\epsilon_F$\;
@@ -407,7 +408,8 @@ $x_1^F(q)\leftarrow\epsilon_F(q)\sim\mathcal N(0,I)$, $q\in S$\;
   $x_{t-\Delta t}^F(q)\leftarrow\Phi(x_t^F(q),v_t^F(q),t,\Delta t)$, $q\in S$\;
 }
 $\hat F\leftarrow\{\mathrm{Denorm}(x_0^F(q)):q\in S\}$; $\hat Z\leftarrow(\hat O,\hat F)$\;
-$\hat M\leftarrow\mathrm{Dec}_{\psi}(\hat Z)$\;
+$\hat M_{\rm cand}\leftarrow\mathrm{DirectFDG}(\mathrm{Dec}_{\psi}(\hat Z))$\;
+$\hat M\leftarrow\mathrm{CleanQC}(\hat M_{\rm cand})$\;
 \Return{$\hat Z$, $\hat M$}\;
 }
 \end{algorithm}

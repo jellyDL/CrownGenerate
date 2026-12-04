@@ -380,7 +380,7 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 \renewcommand{\baselinestretch}{1}\scriptsize\selectfont
 
 \KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, and support $O$ for training}
-\KwOut{Predicted latent $\hat Z=(\hat O,\hat F)$ and mesh $\hat M$}
+\KwOut{Predicted latent $\hat Z=(S,\hat F)$; at inference, $\hat Z=(\hat O,\hat F)$ and mesh $\hat M$}
 \Notation{$O,\hat O$: reference/predicted active supports; $S$: support for Feature Flow ($S=O$ in training, $S=\hat O$ at inference), fixed during integration.}
 \Notation{$x_t^S,x_t^F$: noisy latents; $v_{\theta_S},v_{\theta_F}$: velocity fields; $\Phi$: ODE solver ($t=1\to0$); $\mathrm{S\!-\!Dec},\mathrm{Dec}_{\psi}$: frozen decoders; $\mathrm{Fuse},A(q)$: Sec.~\ref{subsec3_4_2}.}
 

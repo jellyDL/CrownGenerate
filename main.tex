@@ -481,7 +481,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 %% 4.2
 \subsection{Evaluation Metrics}\label{subsec4_2}
 
-\hspace{2em}To assess geometric consistency, predicted and reference crowns were compared in the shared coordinate frame after identical segmentation, sampling, and post-processing, preserving positional errors and spatial relationships with the margin line and antagonist dentition. Following cited protocols~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer,Yang2025DCrownFormerPlus,Wei2025VBCD}, surface-level agreement was measured by symmetric Chamfer distance (\(\mathrm{CD}\text{-}L_1\); mean bidirectional nearest-neighbor distance) and 95th-percentile Hausdorff distance (\(\mathrm{HD95}\); larger directional percentile), with lower values indicating closer agreement. Surface coverage was measured by the F-score, the harmonic mean of precision and recall within \(0.10\,\mathrm{mm}\), with higher values indicating better coverage. Margin-region fidelity was measured by margin-to-surface 95th-percentile distance (Margin P95), the one-directional distance from sampled margin points to the generated surface, reflecting surface proximity to the input margin line. Occlusal compatibility was measured by the severe-penetration rate, the proportion of evaluable cases with a minimum signed crown-to-antagonist distance below \(-0.10\,\mathrm{mm}\) under static occlusion. These metrics evaluate external crown morphology only and do not establish internal fit, dynamic occlusal performance, or patient outcomes.
+\hspace{2em}To assess geometric consistency, predicted and reference crowns were compared in the shared coordinate frame after identical segmentation, sampling, and post-processing, preserving positional errors and spatial relationships with the margin line and antagonist dentition. Following cited protocols~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer,Yang2025DCrownFormerPlus,Wei2025VBCD}, surface-level agreement was measured by symmetric Chamfer distance (\(\mathrm{CD}\text{-}L_1\); mean bidirectional nearest-neighbor distance) and 95th-percentile Hausdorff distance (\(\mathrm{HD95}\); larger directional percentile), with lower values indicating closer agreement. Surface coverage was measured by the F-score, the harmonic mean of precision and recall within \(0.10\,\mathrm{mm}\), with higher values indicating better coverage. Margin-region fidelity was measured by margin-to-surface 95th-percentile distance (Margin P95), the one-directional distance from sampled margin points to the generated surface, reflecting surface proximity to the input margin line. Occlusal compatibility was measured by the severe-penetration rate, the proportion of test cases with a minimum signed crown-to-antagonist distance below \(-0.10\,\mathrm{mm}\) under static occlusion. These metrics evaluate external crown morphology only and do not establish internal fit, dynamic occlusal performance, or patient outcomes.
 
 %% 4.3
 \subsection{Implementation Details}\label{subsec4_3}
@@ -503,7 +503,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 %% 4.4.1 Experiment Result
 \subsubsection{Experimental Results}\label{subsubsec4_4_1}
 
-\hspace{2em}We compared the proposed model with four baselines: VF-Net~\cite{ye2024variational}, DMCv2~\cite{Hosseinimanesh2025PointToMesh}, VBCD~\cite{Wei2025VBCD}, and MADCrowner~\cite{Wei2026MADCrowner}. For a fair comparison, all baselines were reimplemented with their original input conditions and retrained on the same dataset split. Outputs were converted to meshes for evaluation on the held-out test set, though implementation differences may cause deviations from the original reports.
+\hspace{2em}We compared the proposed model with four baselines: VF-Net~\cite{ye2024variational}, DMCv2~\cite{Hosseinimanesh2025PointToMesh}, VBCD~\cite{Wei2025VBCD}, and MADCrowner~\cite{Wei2026MADCrowner}. For a fair comparison, all baselines were reimplemented with their original input conditions and retrained on the same dataset split. Outputs were converted to meshes for evaluation on the held-out test set, though implementation differences may cause deviations from the original reports. All methods and ablations yielded valid meshes for all 252 test cases, with no exclusions.
 
 \begin{table*}[htbp]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
@@ -627,7 +627,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \par\vspace{4pt}
     \begin{minipage}{\linewidth}
         \raggedright
-        \textit{Note:} $\checkmark$, conditioning input included; --, conditioning input omitted. Values are means $\pm$ SD on the common evaluable test set. Bold indicates the best result per column; $\downarrow$/$\uparrow$ denote lower/higher is better.
+        \textit{Note:} $\checkmark$, conditioning input included; --, conditioning input omitted. Values are means $\pm$ SD on the common test set. Bold indicates the best result per column; $\downarrow$/$\uparrow$ denote lower/higher is better.
     \end{minipage}
 \end{table*}
 

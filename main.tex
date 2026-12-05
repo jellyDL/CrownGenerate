@@ -380,10 +380,9 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 \renewcommand{\baselinestretch}{1}\scriptsize\selectfont
 
 \KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, mode $\mathrm{train}$ or $\mathrm{infer}$, and reference latents $(x_0^S,x_0^F)$ with support $O$ for training}
-\KwOut{Training losses $(L_{\mathrm{Structure}},L_{\mathrm{Feature}})$, or predicted latent $\hat Z=(\hat O,\hat F)$ and cleaned, quality-checked mesh $\hat M$ at inference}
+\KwOut{Training losses $(L_{\mathrm{Structure}},L_{\mathrm{Feature}})$, or predicted latent $\hat Z=(\hat O,\hat F)$ at inference}
 \Notation{$O,\hat O$: reference/predicted active supports; $S$: Feature Flow support ($S=O$ in training, $S=\hat O$ at inference), fixed within each evaluation or integration.}
 \Notation{$x_t^S,x_t^F$: noisy latents; $v_{\theta_S},v_{\theta_F}$: velocity fields; $\Phi$: ODE integration only ($t=1\to0$); $\mathrm{Denorm}$: inverse latent normalization before decoding; $\mathrm{S\!-\!Dec},\mathrm{Dec}_{\psi}$: frozen decoders; $\mathrm{Fuse},A(q)$: Sec.~\ref{subsec3_4_2}.}
-\Notation{$\mathrm{Dec}_{\psi}$ returns FDG attributes and triangulation weights; $\mathrm{DirectFDG}$ extracts a candidate mesh; $\mathrm{CleanQC}$ performs cleanup and the Sec.~\ref{subsec4_3} quality checks.}
 
 \eIf{training}{
   $S\leftarrow O$; sample $t,\epsilon_S,\epsilon_F$\;
@@ -408,9 +407,7 @@ $x_1^F(q)\leftarrow\epsilon_F(q)\sim\mathcal N(0,I)$, $q\in S$\;
   $x_{t-\Delta t}^F(q)\leftarrow\Phi(x_t^F(q),v_t^F(q),t,\Delta t)$, $q\in S$\;
 }
 $\hat F\leftarrow\{\mathrm{Denorm}(x_0^F(q)):q\in S\}$; $\hat Z\leftarrow(\hat O,\hat F)$\;
-$\hat M_{\rm cand}\leftarrow\mathrm{DirectFDG}(\mathrm{Dec}_{\psi}(\hat Z))$\;
-$\hat M\leftarrow\mathrm{CleanQC}(\hat M_{\rm cand})$\;
-\Return{$\hat Z$, $\hat M$}\;
+\Return{$\hat Z$}\;
 }
 \end{algorithm}
 
@@ -495,7 +492,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \label{fig:method_comparison_preview}
 \end{figure*}
 
-\hspace{2em}For both flow networks, Transformer blocks used rotary embeddings and memory-efficient exact attention~\cite{Su2024RoFormer,Dao2022FlashAttention}. The sparse VAE was frozen, with rank-32 low-rank adaptation (LoRA)~\cite{hu2022lora} applied to Feature Flow. Training used \(\sigma=10^{-5}\), Feature Flow auxiliary weights \((0.6,0.35,3.0,0.5)\), and velocity weighting \((1+2t^4)/1.4\). At inference, one candidate per case was generated with a fixed seed, 50 steps of the Heun and Euler solvers, respectively, and classifier-free guidance of 3.0~\cite{Ho2022ClassifierFree}. The frozen VAE decoded latents into oriented signed-FDG attributes for direct mesh extraction. Meshes with temporary margin caps were cleaned and checked for watertightness, orientation consistency, genus-0 topology, and geometric validity; only passing meshes were uncapped, and their external crown surfaces entered evaluation and figures.
+\hspace{2em}For both flow networks, Transformer blocks used rotary embeddings and memory-efficient exact attention~\cite{Su2024RoFormer,Dao2022FlashAttention}. The sparse VAE was frozen, with rank-32 low-rank adaptation (LoRA)~\cite{hu2022lora} applied to Feature Flow. Training used \(\sigma=10^{-5}\), Feature Flow auxiliary weights \((0.6,0.35,3.0,0.5)\), and velocity weighting \((1+2t^4)/1.4\). At inference, one candidate per case was generated with a fixed seed, 50 steps of the Heun and Euler solvers, respectively, and classifier-free guidance of 3.0~\cite{Ho2022ClassifierFree}. The frozen VAE decoded latents into oriented signed-FDG attributes for direct mesh extraction. Meshes with temporary margin caps were cleaned and checked for watertightness, orientation consistency, genus-0 topology, and geometric validity; only passing meshes were uncapped for evaluation and figures, while failed checks yielded no valid mesh.
 
 %% 4.4
 \subsection{Results and Analysis}\label{subsec4}

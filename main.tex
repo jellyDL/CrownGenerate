@@ -430,7 +430,7 @@ where \(\lambda\) weights the KL term. \(L_{\mathrm{attr}}\) combines vertex-off
 r_{ij}=d_i-d_j-\tfrac12(n_i+n_j)^{\top}(c_i-c_j),
 \label{eq:distance_normal_residual}
 \end{equation}
-where \(i,j\) index neighboring active cells and \(c_i,d_i,n_i\) denote grid coordinates, grid-spacing-unit signed distances, and normalized normals. Reference cases with invalid normal fields are rejected during preprocessing. Detail reconstruction within \(L_{\mathrm{surf}}\) combines vertex/distance and normal errors. Normal-variation weights highlight detail in the neighborhood, residual, and reconstruction terms. Settings are given in Sec.~\ref{subsec4_3}.
+where \(i,j\) index neighboring active cells and \(c_i,d_i,n_i\) denote grid coordinates, grid-spacing-unit signed distances, and normalized normals. Cells with edge projections were omitted; remaining residuals used clipped distances, including saturated pairs. Reference cases with invalid normal fields are rejected during preprocessing. Detail reconstruction within \(L_{\mathrm{surf}}\) combines vertex/distance and normal errors. Normal-variation weights highlight detail in the neighborhood, residual, and reconstruction terms. Settings are given in Sec.~\ref{subsec4_3}.
 
 %% 3.5.2
 \subsubsection{Structure Flow and Feature Flow Objectives}\label{subsec3_5_2}

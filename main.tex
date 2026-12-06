@@ -590,7 +590,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \bigskip
 
 %%%% Ablation Study 2
-\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branch. As shown in Table~\ref{table_multi_condition_ablation}, adding TP improved all four metrics, but to very different extents: Margin P95 dropped by about \(40\%\), whereas HD95 barely changed. The small gains in the overall surface metrics are expected, since the cervical margin and antagonist dentition already provide implicit positional cues, while the larger Margin P95 reduction indicates improved fidelity near the margin line. Qualitatively, removing TP reduced occlusal-surface detail and made the morphology less organized, with larger prediction-to-reference distances in the yellow regions of Fig.~\ref{fig:ablation_toothnum}.
+\textbf{Ablation of Tooth-Position Conditioning.} To isolate the contribution of the FDI tooth-position (TP) condition, we compared models with and without TP in the global conditioning branches of both flow stages. As shown in Table~\ref{table_multi_condition_ablation}, TP improved all four metrics: Margin P95 decreased by about \(40\%\), whereas HD95 barely changed. The small gains in the overall surface metrics are expected, since the cervical margin and antagonist dentition already provide implicit positional cues, whereas the larger Margin P95 reduction indicates improved margin fidelity. Qualitatively, removing TP produced less organized occlusal morphology and larger deviations in the yellow regions of Fig.~\ref{fig:ablation_toothnum}.
 
 
 \begin{table*}[t]
@@ -638,7 +638,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \bigskip
 
 %%%% Ablation Study 3
-\textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we omitted the antagonist input (I-Opposing) while keeping all other settings, including the shared coordinate frame, unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology but reduced the F-score at \(0.10\,\mathrm{mm}\) from \(62.090\%\) to \(59.752\%\), indicating lower surface agreement with the reference CAD crowns. Fig.~\ref{fig:ablation_occlusion} maps the spatial distribution of signed distances from the crown to the antagonist, revealing expanded interpenetration regions and altered contact areas in the illustrated cases. These findings suggest a role for antagonist conditioning in static interarch spatial modeling.
+\textbf{Ablation of Antagonist Conditioning.} To assess the role of antagonist conditioning in modeling static occlusal relationships, we omitted the antagonist input (I-Opposing) from all branches, with the coordinate frame and other settings unchanged. As shown in Table~\ref{table_multi_condition_ablation}, this ablation largely preserved overall crown morphology but reduced the F-score at \(0.10\,\mathrm{mm}\) from \(62.090\%\) to \(59.752\%\), indicating lower surface agreement with the reference CAD crowns. Fig.~\ref{fig:ablation_occlusion} maps the spatial distribution of signed distances from the crown to the antagonist, revealing expanded interpenetration regions and altered contact areas in the illustrated cases. These findings suggest a role for antagonist conditioning in static interarch spatial modeling.
 
 \begin{figure*}[t]
   \centering
@@ -650,7 +650,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \bigskip
 
 %%%% Ablation Study 4
-\textbf{Ablation of Cervical-Margin Conditioning.} We omitted the cervical-margin conditioning input and retrained both flow stages with the VAE frozen, keeping all other settings identical. As shown in Table~\ref{table_multi_condition_ablation}, explicit margin conditioning improved mean Margin P95 from \(0.234\) to \(0.092\,\mathrm{mm}\), indicating that it steers the generated surface toward the preparation margin, while the reductions in CD-$L_1$ and HD95 and the increase in F-score reflect broader gains in surface accuracy and coverage.
+\textbf{Ablation of Cervical-Margin Conditioning.} We removed the cervical-margin conditioning input from all branches and retrained both stages with the VAE frozen, keeping all other settings identical. As shown in Table~\ref{table_multi_condition_ablation}, explicit margin conditioning improved mean Margin P95 from \(0.234\) to \(0.092\,\mathrm{mm}\), indicating that it steers the generated surface toward the preparation margin, while the reductions in CD-$L_1$ and HD95 and the increase in F-score reflect broader gains in surface accuracy and coverage.
 
 \begin{figure*}[t]
   \centering

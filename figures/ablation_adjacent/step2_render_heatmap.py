@@ -34,6 +34,25 @@ def crown_heatmap_values(crown: pv.PolyData, jaw: pv.PolyData,
     return values
 
 
+def mask_side_bands(points: np.ndarray, distances: np.ndarray, camera_pose,
+                    left_width: float, right_width: float) -> np.ndarray:
+    """White out bands measured inward from this crown's projected left/right edges."""
+    if left_width == 0 and right_width == 0:
+        return distances
+    position, focal_point, up = np.asarray(camera_pose, dtype=float)
+    right = np.cross(focal_point - position, up)
+    length = np.linalg.norm(right)
+    if not np.isfinite(length) or length <= np.finfo(float).eps:
+        raise ValueError("camera view direction and view-up must define a horizontal axis")
+    horizontal = np.asarray(points) @ (right / length)
+    masked = distances.copy()
+    if left_width > 0:
+        masked[horizontal <= horizontal.min() + left_width] = np.nan
+    if right_width > 0:
+        masked[horizontal >= horizontal.max() - right_width] = np.nan
+    return masked
+
+
 def select_jaw_path(folder: Path) -> Path:
     margin_files = sorted(path for path in folder.glob("*-margin.xyz") if path.is_file())
     if len(margin_files) != 1:
@@ -60,6 +79,10 @@ def main() -> None:
                         help="color scale maximum: blue; larger distances stay white (default: --clim)")
     parser.add_argument("--bottom-height", type=float, default=1.3,
                         help="exclude vertices at/below this height above the fitted margin plane, in model units (default: 1.3)")
+    for side in ("left", "right"):
+        parser.add_argument(f"--{side}-width", type=float, default=0.0,
+                            help=f"uncolored width from the crown's {side} edge in each view, "
+                                 "in model units (default: 0)")
     parser.add_argument("-o", "--output", type=Path, default=None)
     args = parser.parse_args()
     vmax = args.clim if args.vmax is None else args.vmax
@@ -68,6 +91,9 @@ def main() -> None:
         parser.error('color limits must be finite and satisfy vmin < vmax and vmax > 0')
     if not np.isfinite(args.bottom_height) or args.bottom_height < 0:
         parser.error('--bottom-height must be a finite nonnegative number')
+    for side, width in (("left", args.left_width), ("right", args.right_width)):
+        if not np.isfinite(width) or width < 0:
+            parser.error(f'--{side}-width must be a finite nonnegative number')
     folder = args.folder.resolve()
     try:
         jaw_path = select_jaw_path(folder)
@@ -104,21 +130,27 @@ def main() -> None:
             continue
         crown = pv.read(folder / f"{stem}.stl")
         crown.points = np.asarray(crown.points) + np.asarray(translation)
-        crown["surface_distance"] = crown_heatmap_values(
+        distances = crown_heatmap_values(
             crown, jaw, center, normal, args.bottom_height, vmax)
         for reverse_view in (False, True):
             plotter = pv.Plotter(off_screen=True, window_size=(900, 700))
             plotter.set_background("white")
+            if view:
+                position = np.asarray(view["position"], dtype=float)
+                focal_point = np.asarray(view["focal_point"], dtype=float)
+                if reverse_view:
+                    position = 2.0 * focal_point - position
+                camera_pose = (position, focal_point, view["viewup"])
+            else:
+                camera_pose = plotter.get_default_cam_pos()
+            crown["surface_distance"] = mask_side_bands(
+                crown.points, distances, camera_pose, args.left_width, args.right_width)
             # Values below vmin saturate red; excluded values remain white.
             plotter.add_mesh(crown, scalars="surface_distance", cmap="jet_r",
                              clim=(args.vmin, vmax), smooth_shading=True,
                              nan_color="white", nan_opacity=1.0,
                              show_scalar_bar=False)
             if view:
-                position = np.asarray(view["position"], dtype=float)
-                focal_point = np.asarray(view["focal_point"], dtype=float)
-                if reverse_view:
-                    position = 2.0 * focal_point - position
                 plotter.camera.position = position
                 plotter.camera.focal_point = focal_point
                 plotter.camera.up = view["viewup"]

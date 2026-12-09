@@ -33,7 +33,7 @@ def _load_transform(path: Path) -> np.ndarray:
 
 def _render(stl: Path, T: np.ndarray, output: Path, jaw_paths=(), camera_data=None,
             primary_color=(199, 146, 88), primary_is_jaw=False,
-            reference_stl=None, clim=ERROR_CLIM[1]) -> None:
+            reference_stl=None, clim=ERROR_CLIM[1], glossy_crown=False) -> None:
     primary = pv.read(stl)
     pts = np.c_[np.asarray(primary.points), np.ones(primary.n_points)]
     primary.points = (pts @ T.T)[:, :3]
@@ -57,23 +57,25 @@ def _render(stl: Path, T: np.ndarray, output: Path, jaw_paths=(), camera_data=No
         jaw['display_rgb'] = np.tile([167, 167, 167], (jaw.n_points, 1)).astype(np.uint8)
         parts.append(jaw)
     parts.append(primary)
-    mesh = pv.merge(parts, merge_points=False)
     # Match the interactive editor's viewport exactly.
     pl = pv.Plotter(off_screen=True, window_size=WINDOW_SIZE)
     pl.set_background('#f4f7f4')
-    if reference_stl is None:
-        pl.add_mesh(mesh, scalars='display_rgb', rgb=True,
+    if reference_stl is None and not glossy_crown:
+        pl.add_mesh(pv.merge(parts, merge_points=False), scalars='display_rgb', rgb=True,
                     smooth_shading=True, show_edges=False)
     else:
-        # Keep the jaw gray while coloring only the crown by the GT distance,
-        # matching the existing our_diff.png visualization.
+        # Separate actors keep crown material and heatmap settings off the jaw.
         for jaw in parts[:-1]:
             pl.add_mesh(jaw, scalars='display_rgb', rgb=True,
                         smooth_shading=True, show_edges=False)
-        half_range = abs(clim)
-        pl.add_mesh(primary, scalars='error_mm', cmap='turbo',
-                    clim=(-half_range, half_range), smooth_shading=True,
-                    show_scalar_bar=False)
+        if glossy_crown:
+            pl.add_mesh(primary, color=primary_color, smooth_shading=True,
+                        ambient=0.25, diffuse=0.72, specular=0.58, specular_power=40)
+        else:
+            half_range = abs(clim)
+            pl.add_mesh(primary, scalars='error_mm', cmap='turbo',
+                        clim=(-half_range, half_range), smooth_shading=True,
+                        show_scalar_bar=False)
     if camera_data:
         pl.camera.position = camera_data['position']
         pl.camera.focal_point = camera_data['focal_point']
@@ -92,6 +94,8 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument('input_path',type=Path,help='STL file or a folder containing an STL and its pose JSON')
     p.add_argument('-o','--output',type=Path,default=None)
+    p.add_argument('--gt-only', action='store_true',
+                   help='render only gt_singlejaw.png for a case folder; use -o for a preview')
     p.add_argument('--gt',type=Path,default=None,help='ground-truth STL for distance heatmap')
     p.add_argument(
         '--clim',
@@ -102,6 +106,8 @@ def main():
     args=p.parse_args();
     if args.clim == 0:
         p.error('--clim must be non-zero')
+    if args.gt_only and not args.input_path.is_dir():
+        p.error('--gt-only requires a case folder')
     jaw_paths = []
     if args.input_path.is_dir():
         folder=args.input_path
@@ -114,7 +120,9 @@ def main():
         rt_for_folder = folder / 'gt_singlejaw_rt.json'
         if not rt_for_folder.is_file():
             raise FileNotFoundError(f'missing required pose JSON: {rt_for_folder}')
-        if not gt_stl.is_file() or not our_stl.is_file() or not sample1_stl.is_file():
+        if not gt_stl.is_file():
+            raise FileNotFoundError(gt_stl)
+        if not args.gt_only and (not our_stl.is_file() or not sample1_stl.is_file()):
             raise FileNotFoundError(f'{folder} must contain gt.stl, our.stl, and sample1_match.stl')
         T = _load_transform(rt_for_folder)
         pose_data = json.loads(rt_for_folder.read_text())
@@ -135,12 +143,13 @@ def main():
         jaw_paths = [jaw_path]
         # All three views use the same gt_singlejaw pose and the same selected
         # single-jaw mesh for directly comparable framing.
+        gt_output = args.output if args.gt_only and args.output else folder / 'gt_singlejaw.png'
+        _render(gt_stl, T, gt_output, jaw_paths, camera_data,
+                primary_color=(212, 212, 212), glossy_crown=True)
+        if args.gt_only:
+            return
         _render(jaw_path, T, folder / 'singlejaw.png', camera_data=camera_data,
                 primary_is_jaw=True)
-        # Match the ground-truth crown colour used by the existing gt.png
-        # renderer (#d4d4d4); keep the jaw colour unchanged.
-        _render(gt_stl, T, folder / 'gt_singlejaw.png', jaw_paths, camera_data,
-                primary_color=(212, 212, 212))
         _render(our_stl, T, folder / 'our_singlejaw.png', jaw_paths, camera_data,
                 reference_stl=gt_stl, clim=abs(args.clim))
         _render(sample1_stl, T, folder / 'sample1_match_singlejaw.png', jaw_paths, camera_data,

@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
-"""Inspect principal mesh axes, scale along one axis, or deform a local region.
+"""Inspect, translate, scale, or locally deform a surface mesh.
 
 Examples:
     # 查看最长、最短方向及长度
     python mesh_deform.py info case/gt.stl
+    # 整体平移：X 增加 0.5，Z 减少 1，未指定的 Y 保持不变
+    python mesh_deform.py translate case/gt.stl --x 0.5 --z -1 -o case/gt_shifted.stl
     # 沿最长方向放大 10%
     python mesh_deform.py scale case/gt.stl --axis longest --factor 1.1
     # 沿同时垂直于长轴和短轴的第三轴缩放
@@ -79,6 +81,15 @@ def _with_points(mesh: pv.PolyData, points: np.ndarray) -> pv.PolyData:
     return result
 
 
+def translate_mesh(mesh: pv.PolyData, offset: tuple[float, float, float] | np.ndarray) -> pv.PolyData:
+    """Move every vertex by the same XYZ offset, retaining connectivity and normals."""
+    points = _points(mesh)
+    delta = _vector(offset, "offset")
+    result = mesh.copy(deep=True)
+    result.points = points + delta
+    return result
+
+
 def scale_axis(mesh: pv.PolyData, axis: str, factor: float,
                center: np.ndarray | None = None) -> pv.PolyData:
     """Scale coordinates along a PCA axis while retaining transverse distances."""
@@ -139,12 +150,16 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
     commands = parser.add_subparsers(dest="command", required=True)
-    for name in ("info", "scale", "local"):
+    for name in ("info", "scale", "local", "translate"):
         command = commands.add_parser(name)
         command.add_argument("input", type=Path, help="input surface mesh, e.g. STL/PLY/VTP")
         if name != "info":
             command.add_argument("-o", "--output", type=Path,
                                  help="default: <input_stem>_<command><input_suffix>")
+        if name == "translate":
+            for axis in ("x", "y", "z"):
+                command.add_argument(f"--{axis}", type=float, default=0.0,
+                                     help=f"offset along the mesh {axis.upper()} axis (default: 0)")
         if name == "scale":
             command.add_argument("--axis", choices=("longest", "middle", "shortest", "perpendicular"), default="longest",
                                  help="perpendicular is the cross product of longest and shortest (same axis as middle)")
@@ -160,17 +175,20 @@ def main() -> None:
     input_path = args.input.expanduser().resolve()
     try:
         mesh = pv.read(input_path)
-        center, axes, spans = principal_axes(mesh)
-        print("Principal bounding-box center:", center.tolist())
-        for label, direction, span in zip(("longest", "middle", "shortest"), axes, spans):
-            print(f"{label}: direction={direction.tolist()}, span={span:.6g}")
-        print("perpendicular (same axis as middle):", perpendicular_axis(axes).tolist())
-        if args.command == "info":
-            return
-        if args.command == "scale":
-            result = scale_axis(mesh, args.axis, args.factor, args.center)
+        if args.command == "translate":
+            result = translate_mesh(mesh, (args.x, args.y, args.z))
         else:
-            result = deform_local(mesh, args.center, args.radius, args.offset, args.factor)
+            center, axes, spans = principal_axes(mesh)
+            print("Principal bounding-box center:", center.tolist())
+            for label, direction, span in zip(("longest", "middle", "shortest"), axes, spans):
+                print(f"{label}: direction={direction.tolist()}, span={span:.6g}")
+            print("perpendicular (same axis as middle):", perpendicular_axis(axes).tolist())
+            if args.command == "info":
+                return
+            if args.command == "scale":
+                result = scale_axis(mesh, args.axis, args.factor, args.center)
+            else:
+                result = deform_local(mesh, args.center, args.radius, args.offset, args.factor)
         output = (args.output.expanduser().resolve() if args.output else
                   input_path.with_name(f"{input_path.stem}_{args.command}{input_path.suffix}"))
         if output == input_path:

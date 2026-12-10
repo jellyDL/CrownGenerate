@@ -9,7 +9,7 @@ DATA=../method_comparison_preview_1
 
 python step2_render_stl_rt.py ../method_comparison_preview_1/00e13b2d-5753-51fa-98ff-2a0b3d2854b0 --clim 1.2
 python step2_render_stl_rt.py ../method_comparison_preview_1/001fa0b0-53d6-5e37-b93b-74570e867a02 --clim 0.8
-python step2_render_stl_rt.py ../method_comparison_preview_1/000b8258-0e4a-5d78-8187-e1c5621492be --clim 0.8
+python step2_render_stl_rt.py ../method_comparison_preview_1/017a7aea-8548-5593-b6e9-abe8e4cdaa03 --clim 0.8
 python step2_render_stl_rt.py ../method_comparison_preview_1/021a7b93-011f-5b10-818f-7b70e5b6037a --clim 0.7
 
 # The heatmap uses non-negative nearest-point distances, so draw only the

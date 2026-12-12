@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """Render each child folder's gt.stl / ablation.stl / our.stl.
 
-Run with the project's trellis2 Python; no graphical desktop is required.
+Run with PyVista and VTK for off-screen rendering.
 Distances use original coordinates (assumed mm), with no ICP alignment.
-Five columns: GT, Without TP geometry, With TP geometry, then their two
-prediction-to-RC point/triangle distance maps. Geometry panels share shading;
-all five panels share the same camera and physical scale.
+Five columns: reference crown, without TP and its distance map, then with TP
+and its distance map. Geometry panels share shading; all five panels share
+the same camera and physical scale.
 """
 from pathlib import Path
 import argparse
@@ -217,6 +217,39 @@ def _project_points(points, camera, fallback_points):
     return np.column_stack((x, y, -depth))
 
 
+def render_crown(vertices, faces, half, camera, size=900, transparent_background=False):
+    """Render the same view as the distance panel with a glossy gray material."""
+    import pyvista as pv
+
+    plotter = pv.Plotter(off_screen=True, window_size=(size, size))
+    try:
+        mesh = pv.PolyData.from_regular_faces(vertices, faces)
+        plotter.set_background('white')
+        plotter.enable_anti_aliasing('msaa')
+        plotter.add_mesh(mesh, color='#d4d4d4', smooth_shading=True, ambient=0.25,
+                         diffuse=0.72, specular=0.58, specular_power=40)
+        if camera is None:
+            position = (0, 0, float(vertices[:, 2].max()) + 2 * half)
+            plotter.camera_position = (position, (0, 0, 0), (0, 1, 0))
+            plotter.camera.parallel_projection = True
+            plotter.camera.parallel_scale = half
+        else:
+            plotter.camera_position = (camera['position'], camera['focal_point'], camera['up'])
+            plotter.camera.parallel_projection = camera['parallel_projection']
+            plotter.camera.parallel_scale = camera['parallel_scale'] / 2
+            plotter.camera.view_angle = camera['view_angle']
+        # The distance raster uses positive view-space y as the image row.
+        # Mirror the light kit vertically so the key still reads from above.
+        for light in plotter.renderer.lights:
+            x, y, z = light.position
+            light.position = (-x, -y, z)
+        plotter.renderer.reset_camera_clipping_range()
+        image = plotter.screenshot(transparent_background=transparent_background)
+        return image[::-1].copy()
+    finally:
+        plotter.close()
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--root', type=Path, default=Path(__file__).resolve().parent)
@@ -228,7 +261,7 @@ def main():
                    help='Set both distance color scale bounds in mm; overrides --vmin/--vmax')
     p.add_argument('--samples', type=int, default=600000)
     p.add_argument('--fast', action='store_true',
-                   help='Fast preview: rasterize triangle centers and use at most 30000 faces per distance map')
+                   help='Fast preview: rasterize triangle centers for the distance maps')
     p.add_argument('--page-rows', type=int, default=6)
     p.add_argument('--view', choices=['occlusal', 'oblique'], default='occlusal')
     p.add_argument('--combined', action='store_true', help='Compatibility flag; five-column output is now the default')
@@ -409,15 +442,8 @@ def main():
             projected_vertices = _project_points(m.vertices, case['camera'], local_vertices)
             if case['camera'] is not None:
                 projected_vertices[:, :2] *= half
-            face_normals = m.face_normals@case['axes']@rotation
-            lighting = .6+.4*np.abs(face_normals@np.array([.25,-.35,.9027735]))
-            gray_faces = np.clip(lighting[:,None]*[.72,.75,.78],0,1)
-            if a.fast:
-                centers = projected_vertices[m.faces].mean(axis=1)
-                geometry_image = raster(centers, gray_faces, half, size=500).astype(np.float32)
-            else:
-                geometry_image = raster_triangles(
-                    projected_vertices, m.faces, gray_faces, half, size=500).astype(np.float32)
+            render_vertices = m.vertices if case['camera'] is not None else local_vertices
+            geometry_image = render_crown(render_vertices, m.faces, half, case['camera'])
             geometries.append(geometry_image)
             if j == 0:
                 images.append(geometry_image)

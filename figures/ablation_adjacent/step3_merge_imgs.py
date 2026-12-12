@@ -126,8 +126,14 @@ def compose(cases, args) -> Image.Image:
     # Derive both label columns from the actual font metrics.
     group_w = math.ceil(max(block_font.getlength(name) for name, _ in cases))
     view_w = math.ceil(max(view_font.getlength(view) for _, rows in cases for view, _ in rows))
-    separator_x = args.gap + group_w + args.view_font_size // 2
-    view_x = separator_x + (args.view_font_size + view_w) // 2
+    group_right = args.gap + group_w
+    if args.label_gap is None:
+        # Preserve the original font-based spacing and pixel rounding.
+        separator_x = group_right + args.view_font_size // 2
+        view_x = separator_x + (args.view_font_size + view_w) // 2
+    else:
+        separator_x = group_right + args.label_gap // 2
+        view_x = group_right + args.label_gap + view_w // 2
     left = view_x + view_w // 2 + args.left_label_gap
     stride = tile_width + args.column_gap
     centers = [left + tile_width // 2 + i * stride for i in range(len(COLUMNS))]
@@ -209,6 +215,8 @@ def main() -> None:
     parser.add_argument("--block-space", "--block_space", type=int, default=90, help="gap between cases")
     parser.add_argument("--font-size", type=int, default=105, help="column title size in pixels")
     parser.add_argument("--header-gap", "--header_gap", type=int, default=86, help="gap below column labels")
+    parser.add_argument("--label-gap", "--label_gap", type=int, metavar="PX",
+                        help="gap between the tooth type and view columns in pixels (auto if omitted)")
     parser.add_argument("--left-label-gap", "--left_label_gap", type=int, default=110, help="gap after view labels")
     parser.add_argument("--block-font-size", "--block_font_size", type=int, default=105, help="case label size")
     parser.add_argument("--view-font-size", type=int, default=105, help="view label size")
@@ -228,6 +236,8 @@ def main() -> None:
         args.clim.insert(0, 0.0)
     if len(args.clim) != 2 or not all(map(math.isfinite, args.clim)) or args.clim[0] >= args.clim[1]:
         parser.error("--clim expects a positive MAX or finite MIN MAX with MIN < MAX")
+    if args.label_gap is not None and args.label_gap < 0:
+        parser.error("--label-gap must be nonnegative")
     if min(args.gap, args.column_gap, args.line_space, args.row_padding, args.block_space,
            args.header_gap, args.left_label_gap, args.colorbar_gap, *(args.colorbar_position or [])) < 0:
         parser.error("gaps, padding and coordinates must be nonnegative")

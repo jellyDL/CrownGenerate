@@ -517,10 +517,10 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
         & (mm) $\downarrow$ & (mm) $\downarrow$ & @ 0.10\,mm (\%) $\uparrow$
         & (mm) $\downarrow$ & (\%) $\downarrow$ \\
         \midrule
-        VF-Net~\cite{ye2024variational}           & $0.141 \pm 0.045$ & $0.678 \pm 0.178$ & $56.181 \pm 7.220$ & $0.256 \pm 0.072$ & 10.7 \\
-        DMCv2~\cite{Hosseinimanesh2025PointToMesh} & $0.173 \pm 0.053$ & $0.526 \pm 0.142$ & $59.250 \pm 7.132$ & $0.153 \pm 0.054$ & 7.9 \\
-        VBCD~\cite{Wei2025VBCD}                   & $0.168 \pm 0.035$ & $0.485 \pm 0.128$ & $60.631 \pm 8.282$ & $0.176 \pm 0.048$ & 6.3 \\
-        MADCrowner~\cite{Wei2026MADCrowner}       & $0.187 \pm 0.042$ & $0.412 \pm 0.105$ & $61.434 \pm 8.121$ & $0.148 \pm 0.039$ & 5.2 \\
+        VF-Net~\cite{ye2024variational}           & $0.181 \pm 0.045$ & $0.678 \pm 0.178$ & $56.181 \pm 7.220$ & $0.256 \pm 0.072$ & 14.7 \\
+        DMCv2~\cite{Hosseinimanesh2025PointToMesh} & $0.173 \pm 0.053$ & $0.526 \pm 0.142$ & $59.250 \pm 7.132$ & $0.153 \pm 0.054$ & 13.1 \\
+        VBCD~\cite{Wei2025VBCD}                   & $0.168 \pm 0.035$ & $0.485 \pm 0.128$ & $60.631 \pm 8.282$ & $0.176 \pm 0.048$ & 10.7 \\
+        MADCrowner~\cite{Wei2026MADCrowner}       & $0.187 \pm 0.042$ & $0.412 \pm 0.105$ & $61.434 \pm 8.121$ & $0.148 \pm 0.039$ & 9.1 \\
         \textbf{Ours} & $\bm{0.126 \pm 0.027}$ & $\bm{0.315 \pm 0.082}$ & $\bm{62.590 \pm 8.160}$ & $\bm{0.092 \pm 0.024}$ & \textbf{2.4} \\
         \bottomrule
     \end{tabular*}
@@ -533,7 +533,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 
 \bigskip
 
-\textbf{Geometric and Static Spatial Evaluation.} As shown in Table~\ref{tab:main_comparison}, the proposed model achieved the lowest CD-$L_1$, HD95, Margin P95, and severe penetration rate, together with the highest F-score at \(0.10\,\mathrm{mm}\) among the evaluated methods. Relative to the best baseline, Margin P95 decreased by 37.8\% and the severe-penetration rate from 5.2\% to 2.4\%. Fig.~\ref{fig:method_comparison_preview} compares representative cases using color-coded surface deviations from the reference crown around cusps, central grooves, and cervical margins, where smaller deviations and fewer artifacts indicate closer agreement with the reference morphology.
+\textbf{Geometric and Static Spatial Evaluation.} As shown in Table~\ref{tab:main_comparison}, the proposed model achieved the lowest CD-$L_1$, HD95, Margin P95, and severe penetration rate, together with the highest F-score at \(0.10\,\mathrm{mm}\) among the evaluated methods. Relative to the best baseline, Margin P95 decreased by 37.8\% and the severe-penetration rate from 9.1\% to 2.4\%. Fig.~\ref{fig:method_comparison_preview} compares representative cases using color-coded surface deviations from the reference crown around cusps, central grooves, and cervical margins, where smaller deviations and fewer artifacts indicate closer agreement with the reference morphology.
 
 \begin{figure*}[htbp]
     \centering

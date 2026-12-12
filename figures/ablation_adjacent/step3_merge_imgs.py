@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
-"""Merge ordered case folders into one image with two rows per case.
+"""Assemble Fig. 8 from the original distance maps, without rescaling the crowns.
 
-exp. python step3_merge_imgs.py --folders "01bd10c4-0849-5ad8-a874-3be804541e00" "000b8258-0e4a-5d78-8187-e1c5621492be"
+Run python step3_merge_imgs.py for the manuscript layout. Use --folders to
+change the order of cases and -o to render a separate preview.
 """
 from __future__ import annotations
 
@@ -9,17 +10,26 @@ import argparse
 import math
 from pathlib import Path
 
-from PIL import Image, ImageChops, ImageDraw, ImageFont, ImageOps
 from matplotlib import colormaps
+from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 
 SCRIPT_DIR = Path(__file__).resolve().parent
-ROW_FILES = (
-    ("gt_heatmap.png", "ablation_match_heatmap.png", "our_heatmap.png"),
-    ("gt_heatmap2.png", "ablation_match_heatmap2.png", "our_heatmap2.png"),
+COLUMNS = (
+    ("Reference crown", "gt"),
+    ("Single-stage", "ablation_match"),
+    ("Two-stage", "our"),
 )
-COLUMN_LABELS = ("Reference Crown", "Single-stage", "Two-stage")
-BLOCK_LABELS = ("Premolar", "Molar")
+# Camera 1 faces distal for the premolar (FDI 15), mesial for the molar (FDI 46).
+# Keep the camera order attached to the case even when --folders is reversed.
+CASE_VIEWS = {
+    "01bd10c4-0849-5ad8-a874-3be804541e00": ("Premolar", (("Mesial", "2"), ("Distal", ""))),
+    "000b8258-0e4a-5d78-8187-e1c5621492be": ("Molar", (("Mesial", ""), ("Distal", "2"))),
+}
+# 表头、牙位分组和病例间分隔线按层次逐渐变浅。
+HEADER_RULE = "#A5ACB2"
+LABEL_RULE = "#BDC4CA"
+CASE_RULE = "#C6CDD2"
 
 
 def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFont.ImageFont:
@@ -33,11 +43,45 @@ def load_font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont | ImageFo
     return ImageFont.load_default(size=size)
 
 
-def row_crop_bounds(rows: list[list[Image.Image]], tile_height: int, padding: int) -> tuple[int, int]:
-    # One vertical crop for all six tiles retains alignment across methods and views.
+def load_cases(root: Path, folders: list[str] | None):
+    if folders:
+        paths = [root / name.strip() for name in folders]
+    else:
+        paths = sorted((p for p in root.iterdir() if p.is_dir()
+                        and not p.name.startswith(".") and p.name != "__pycache__"), reverse=True)
+    cases = []
+    for folder in paths:
+        if not folder.is_dir():
+            raise ValueError(f"case folder does not exist: {folder}")
+        # Do not infer anatomical directions for cameras that have not been checked.
+        fallback = (f"Case {len(cases) + 1}", (("View 1", ""), ("View 2", "2")))
+        label, views = CASE_VIEWS.get(folder.name, fallback)
+        paths_by_view = [[folder / f"{stem}_heatmap{suffix}.png" for _, stem in COLUMNS]
+                         for _, suffix in views]
+        missing = [str(p) for paths_in_row in paths_by_view for p in paths_in_row if not p.is_file()]
+        if missing:
+            if folders:
+                raise ValueError("missing images: " + ", ".join(missing))
+            print(f"skip {folder.name}: missing images")
+            continue
+        rows = []
+        for (view, _), files in zip(views, paths_by_view):
+            tiles = []
+            for path in files:
+                with Image.open(path) as image:
+                    tiles.append(image.convert("RGB"))
+            rows.append((view, tiles))
+        cases.append((label, rows))
+    if not cases:
+        raise ValueError(f"no complete case blocks found in {root}")
+    return cases
+
+
+def row_crop_bounds(rows, tile_height: int, padding: int) -> tuple[int, int]:
+    """One common vertical crop preserves alignment across all six images of a case."""
     top, bottom = tile_height, 0
-    for row in rows:
-        for tile in row:
+    for _, tiles in rows:
+        for tile in tiles:
             foreground = ImageChops.difference(tile, Image.new("RGB", tile.size, "white")).getbbox()
             if foreground is not None:
                 offset = (tile_height - tile.height) // 2
@@ -48,210 +92,161 @@ def row_crop_bounds(rows: list[list[Image.Image]], tile_height: int, padding: in
     return max(0, top - padding), min(tile_height, bottom + padding)
 
 
-def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("folder", nargs="?", type=Path, default=SCRIPT_DIR,
-                        help="parent folder containing cases (default: script directory)")
+def draw_colorbar(draw, x, y, length, thickness, labels, font, tick_length, unit_y):
+    """Use the original jet_r lookup table with blue at the top and red at the bottom."""
+    cmap = colormaps["jet_r"]
+    for index in range(length):
+        color = tuple(round(c * 255) for c in cmap(1 - index / (length - 1))[:3])
+        draw.line((x, y + index, x + thickness - 1, y + index), fill=color)
+    draw.rectangle((x, y, x + thickness - 1, y + length - 1), outline="black")
+    label_x = x + thickness + 2 * tick_length
+    draw.text(((x + label_x + font.getlength(labels[-1])) / 2, unit_y),
+              "(mm)", font=font, fill="black", anchor="mm")
+    for i, label in enumerate(labels):
+        tick_y = y + round((length - 1) * (1 - i / (len(labels) - 1)))
+        draw.line((x + thickness, tick_y, x + thickness + tick_length, tick_y),
+                  fill="black", width=max(1, round(font.size * .04)))
+        draw.text((label_x, tick_y), label, font=font, fill="black", anchor="lm")
 
-    # 指定文件夹和显示顺序，每个文件夹占两行。
+
+def compose(cases, args) -> Image.Image:
+    header_font = load_font(args.font_size, bold=True)
+    block_font = load_font(args.block_font_size, bold=args.block_bold)
+    view_font = load_font(args.view_font_size)
+    bar_font = load_font(args.colorbar_font_size)
+    tiles = [im for _, rows in cases for _, row in rows for im in row]
+    tile_height = max(im.height for im in tiles)
+    tile_width = max(max(im.width for im in tiles),
+                     math.ceil(max(header_font.getlength(title) for title, _ in COLUMNS)))
+    bounds = [row_crop_bounds(rows, tile_height, args.row_padding) for _, rows in cases]
+    row_height = max(bottom - top for top, bottom in bounds)
+    block_height = 2 * row_height + args.line_space
+    image_height = len(cases) * block_height + (len(cases) - 1) * args.block_space
+
+    # Derive both label columns from the actual font metrics.
+    group_w = math.ceil(max(block_font.getlength(name) for name, _ in cases))
+    view_w = math.ceil(max(view_font.getlength(view) for _, rows in cases for view, _ in rows))
+    separator_x = args.gap + group_w + args.view_font_size // 2
+    view_x = separator_x + (args.view_font_size + view_w) // 2
+    left = view_x + view_w // 2 + args.left_label_gap
+    stride = tile_width + args.column_gap
+    centers = [left + tile_width // 2 + i * stride for i in range(len(COLUMNS))]
+    right = left + (len(COLUMNS) - 1) * stride + tile_width
+
+    # Align all header baselines, including the descenders in “stage”.
+    boxes = [header_font.getbbox(title, anchor="ms") for title, _ in COLUMNS]
+    baseline = args.gap - min(box[1] for box in boxes)
+    header_bottom = baseline + max(box[3] for box in boxes)
+    top = header_bottom + args.header_gap
+
+    vmin, vmax = args.clim
+    ticks = [f"{vmin + (vmax - vmin) * i / 4:.4g}" for i in range(5)]
+    tick_w = math.ceil(max(bar_font.getlength(t) for t in ticks))
+    bar_length = args.colorbar_length or round(image_height * .75)
+    if bar_length > image_height:
+        raise ValueError("colorbar length exceeds the height of the image rows")
+    unit_offset = round(bar_font.size * 1.32)
+    if args.colorbar_position is None:
+        bar_x = right + args.colorbar_gap
+        bar_y = top + (image_height - bar_length + unit_offset) // 2
+    else:
+        bar_x, bar_y = args.colorbar_position
+    unit_y = bar_y - unit_offset
+    if unit_y < bar_font.size // 2:
+        unit_y = bar_y + bar_length + unit_offset
+    tick_length = max(2, round(bar_font.size * .28))
+    width = max(right, bar_x + args.colorbar_thickness + 2 * tick_length + tick_w)
+    height = max(top + image_height, bar_y + bar_length + bar_font.size // 2, unit_y + bar_font.size)
+    canvas = Image.new("RGB", (width + args.gap, height + args.gap), args.background)
+    draw = ImageDraw.Draw(canvas)
+
+    # Short, aligned underlines leave space between the three methods.
+    inset = round(tile_width * .02)
+    line_width = max(1, round(args.font_size * .03))
+    header_y = header_bottom + args.header_gap // 2
+    for cx, (title, _) in zip(centers, COLUMNS):
+        draw.text((cx, baseline), title, font=header_font, fill="black", anchor="ms")
+        if args.header_gap:
+            half = tile_width // 2 - inset
+            draw.line((cx - half, header_y, cx + half, header_y), fill=HEADER_RULE, width=line_width + 1)
+
+    for i, ((name, rows), (crop_top, crop_bottom)) in enumerate(zip(cases, bounds)):
+        block_y = top + i * (block_height + args.block_space)
+        if i:
+            middle = block_y - args.block_space // 2
+            draw.line((left + inset, middle, right - inset, middle), fill=CASE_RULE, width=line_width)
+        draw.text((args.gap + group_w // 2, block_y + block_height // 2),
+                  name, font=block_font, fill="black", anchor="mm")
+        end_gap = row_height // 3
+        draw.line((separator_x, block_y + end_gap, separator_x, block_y + block_height - end_gap),
+                  fill=LABEL_RULE, width=line_width)
+        for j, (view, row) in enumerate(rows):
+            row_y = block_y + j * (row_height + args.line_space)
+            draw.text((view_x, row_y + row_height // 2), view, font=view_font, fill="black", anchor="mm")
+            # Paste the native pixels. Only the empty white margins are trimmed.
+            padded_y = row_y + (row_height - (crop_bottom - crop_top)) // 2
+            for cx, tile in zip(centers, row):
+                offset = (tile_height - tile.height) // 2
+                y0, y1 = max(0, crop_top - offset), min(tile.height, crop_bottom - offset)
+                if y0 < y1:
+                    canvas.paste(tile.crop((0, y0, tile.width, y1)),
+                                 (cx - tile.width // 2, padded_y + offset + y0 - crop_top))
+
+    draw_colorbar(draw, bar_x, bar_y, bar_length, args.colorbar_thickness, ticks, bar_font, tick_length, unit_y)
+    return canvas
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.ArgumentDefaultsHelpFormatter)
+    parser.add_argument("folder", nargs="?", type=Path, default=SCRIPT_DIR, help="parent folder of cases")
     parser.add_argument("--folders", nargs="+", help="case folder names in display order")
     parser.add_argument("-o", "--output", type=Path, default=Path("merged_heatmaps.png"),
-                        help="output filename; relative paths use the script directory")
-    parser.add_argument("--gap", type=int, default=30,
-                        help="outer margin in pixels (default: %(default)s)")
-    # 列间距
-    parser.add_argument("--column-gap", "--column_gap", type=int, default=300,
-                        help="horizontal gap between columns in pixels (default: %(default)s)")
-    # 板块内两行间距，单位像素。
-    parser.add_argument("--line_space", "--line-space", type=int, default=0,
-                        help="extra gap between the two rows in each block (default: %(default)s)")
-    # 每个板块的行间距
-    parser.add_argument("--row-padding", type=int, metavar="PX", default=80,
-                        help="trim the white top and bottom margins of the tiles in each case, keeping PX of padding")
-    # 板块之间的竖直间距，单位像素。
-    parser.add_argument("--block_space", "--block-space", type=int, default=90,
-                        help="vertical gap between case blocks (default: 80)")
-    # 上方文字字体大小
-    parser.add_argument("--font-size", type=int, default=120,
-                        help="column title font size (default: 68)")
-    # 上方文字离图片距离
-    parser.add_argument("--header-gap", "--header_gap", type=int, metavar="PX", default=30,
-                        help="gap from the bottom of the column labels to the first image row in pixels")
-    # 左侧标签与第一列图片的间距
-    parser.add_argument("--left-label-gap", "--left_label_gap", type=int, default=360,
-                        help="gap from left-side labels to the first image column in pixels (default: %(default)s)")
-    # 左侧文字字体大小
-    parser.add_argument("--block-font-size", "--block_font_size", type=int, default=130,
-                        help="left-side block label font size (default: 68)")
-    # 左侧文字是否加粗
-    parser.add_argument("--block-bold", "--block_bold", action="store_true",
-                        help="use bold font for the left-side block labels")
+                        help="output filename relative to the script directory or an absolute path")
+    parser.add_argument("--gap", type=int, default=24, help="outer margin in pixels")
+    parser.add_argument("--column-gap", "--column_gap", type=int, default=94, help="column gap in pixels")
+    parser.add_argument("--line-space", "--line_space", type=int, default=0, help="extra gap between views")
+    parser.add_argument("--row-padding", type=int, default=60, help="white margin above and below each view")
+    parser.add_argument("--block-space", "--block_space", type=int, default=90, help="gap between cases")
+    parser.add_argument("--font-size", type=int, default=105, help="column title size in pixels")
+    parser.add_argument("--header-gap", "--header_gap", type=int, default=86, help="gap below column labels")
+    parser.add_argument("--left-label-gap", "--left_label_gap", type=int, default=110, help="gap after view labels")
+    parser.add_argument("--block-font-size", "--block_font_size", type=int, default=105, help="case label size")
+    parser.add_argument("--view-font-size", type=int, default=105, help="view label size")
+    parser.add_argument("--block-bold", "--block_bold", action=argparse.BooleanOptionalAction, default=True,
+                        help="bold case labels")
     parser.add_argument("--background", default="white")
-    parser.add_argument("--clim", nargs="+", type=float, default=[0.0, 0.2],
-                        help="colorbar limits: MAX (min=0) or MIN MAX (default: 0 0.2)")
-    # 色带图字体大小
-    parser.add_argument("--colorbar-font-size", type=int, default=100,
-                        help="colorbar tick font size (default: 80)")
-    # 色带图宽度
-    default_colorbar_length = 1100
-    parser.add_argument("--colorbar-length", "--colorbar-width", "--colorbar_width",
-                        dest="colorbar_width", type=int,
-                        help=f"vertical colorbar length in pixels (default: {default_colorbar_length}, or shorter with row cropping)")
-    # 色带图带宽
-    parser.add_argument("--colorbar-thickness", type=int, default=70,
-                        help="vertical colorbar thickness in pixels (default: 30)")
-    parser.add_argument("--colorbar-gap", type=int, default=80,
-                        help="horizontal gap between images and colorbar (default: 80)")
-    # 色带图位置
-    parser.add_argument("--colorbar-position", "--colorbar_position", nargs=2, type=int,
-                        default=(4560, 1440), metavar=("X", "Y"),
-                        help="colorbar top-left pixel coordinates; origin is image top-left (default: 3500 1500)")
+    parser.add_argument("--clim", nargs="+", type=float, default=[0.0, 0.2], help="MAX or MIN MAX in mm")
+    parser.add_argument("--colorbar-font-size", type=int, default=96, help="tick label size")
+    parser.add_argument("--colorbar-length", "--colorbar-width", "--colorbar_width", type=int,
+                        help="vertical colorbar length in pixels (auto: 75 percent of image rows)")
+    parser.add_argument("--colorbar-thickness", type=int, default=78, help="bar thickness in pixels")
+    parser.add_argument("--colorbar-gap", type=int, default=86, help="space between image columns and bar")
+    parser.add_argument("--colorbar-position", "--colorbar_position", nargs=2, type=int, metavar=("X", "Y"),
+                        help="override automatic placement with the top-left pixel coordinates")
     args = parser.parse_args()
-    if len(args.clim) not in (1, 2):
-        parser.error("--clim expects MAX or MIN MAX")
-    vmin, vmax = (0.0, args.clim[0]) if len(args.clim) == 1 else args.clim
-    if not all(math.isfinite(value) for value in (vmin, vmax)) or vmin >= vmax:
-        parser.error("--clim must contain finite limits with MIN < MAX")
-    column_gap = args.gap if args.column_gap is None else args.column_gap
-    if min(args.gap, column_gap, args.line_space, args.block_space, args.colorbar_gap) < 0:
-        parser.error("gap, column-gap, line-space, block-space and colorbar-gap must be nonnegative")
-    if args.header_gap is not None and args.header_gap < 0:
-        parser.error("header-gap must be nonnegative")
-    if args.left_label_gap < 0:
-        parser.error("left-label-gap must be nonnegative")
-    if args.row_padding is not None and args.row_padding < 0:
-        parser.error("row-padding must be nonnegative")
-    if min(args.font_size, args.block_font_size, args.colorbar_font_size) <= 0:
-        parser.error("all font sizes must be positive")
-    if args.colorbar_width is not None and args.colorbar_width < 2:
-        parser.error("colorbar-length must be at least 2 pixels")
-    if args.colorbar_thickness <= 0:
-        parser.error("colorbar-thickness must be positive")
-    if args.colorbar_position is not None and min(args.colorbar_position) < 0:
-        parser.error("colorbar-position coordinates must be nonnegative")
-
-    root = args.folder.expanduser().resolve()
-    if not root.is_dir():
-        parser.error(f"folder does not exist: {root}")
-    if args.folders:
-        sample_dirs = [root / name.strip() for name in args.folders]
-    else:
-        # Display later cases first: e.g. put the molar block (rows 3-4) above the premolar block (rows 1-2).
-        sample_dirs = sorted((path for path in root.iterdir()
-                              if path.is_dir() and not path.name.startswith(".")
-                              and path.name != "__pycache__"), reverse=True)
-    blocks = []
-    for sample_dir in sample_dirs:
-        if not sample_dir.is_dir():
-            parser.error(f"case folder does not exist: {sample_dir}")
-        rows = [[sample_dir / name for name in names] for names in ROW_FILES]
-        missing = [str(path) for row in rows for path in row if not path.is_file()]
-        if missing:
-            if args.folders:
-                parser.error("missing images: " + ", ".join(missing))
-            print(f"skip {sample_dir.name}: missing images")
-            continue
-        images = []
-        for row in rows:
-            image_row = []
-            for path in row:
-                with Image.open(path) as image:
-                    image_row.append(image.convert("RGB"))
-            images.append(image_row)
-        blocks.append(images)
-    if not blocks:
-        parser.error(f"no complete case blocks found in {root}")
-
-    tile_width = max(image.width for block in blocks for row in block for image in row)
-    tile_height = max(image.height for block in blocks for row in block for image in row)
-    blocks = [[[ImageOps.contain(image, (tile_width, tile_height)) for image in row]
-               for row in block] for block in blocks]
-    crop_bounds = ([(0, tile_height)] * len(blocks) if args.row_padding is None else
-                   [row_crop_bounds(block, tile_height, args.row_padding) for block in blocks])
-    font = load_font(args.font_size)
-    block_font = load_font(args.block_font_size, bold=args.block_bold)
-    labels = BLOCK_LABELS[:len(blocks)]
-    label_width = max(block_font.getbbox(label)[2] - block_font.getbbox(label)[0]
-                      for label in labels)
-    left_width = label_width + args.left_label_gap
-    header_height = args.font_size + 40
-    header_center = header_height // 2
-    if args.header_gap is not None:
-        label_bottom = max(font.getbbox(label, anchor="mm")[3] for label in COLUMN_LABELS)
-        header_height = header_center + label_bottom + args.header_gap
-    colorbar_font = load_font(args.colorbar_font_size)
-    block_heights = [2 * (bottom - top) + args.line_space for top, bottom in crop_bounds]
-    image_height = sum(block_heights) + (len(blocks) - 1) * args.block_space
-    tick_labels = [f"{vmin + (vmax - vmin) * tick / 4:.4g}" for tick in range(5)]
-    max_tick_width = math.ceil(max(colorbar_font.getlength(label) for label in [*tick_labels, "(mm)"]))
-    bar_length = args.colorbar_width
-    if bar_length is None:
-        bar_length = default_colorbar_length
-        if args.row_padding is not None:
-            bar_length = min(bar_length, image_height)
-    if bar_length > image_height:
-        parser.error(f"colorbar-length must not exceed the image region height ({image_height} pixels)")
-    image_left = left_width + args.gap
-    column_stride = tile_width + column_gap
-    image_right = image_left + (len(COLUMN_LABELS) - 1) * column_stride + tile_width
-    bar_x, bar_y = args.colorbar_position or default_colorbar_position
-    if args.colorbar_position is None and args.left_label_gap > args.left_label_gap:
-        bar_x = max(bar_x, image_right + args.colorbar_gap)
-    if args.colorbar_position is None and args.row_padding is not None:
-        bar_y = args.gap + header_height + (image_height - bar_length) // 2
-    canvas_width = max(image_right + args.gap,
-                       bar_x + args.colorbar_thickness + 16 + max_tick_width + max(args.gap, 20))
-    canvas_height = max(2 * args.gap + header_height + image_height,
-                        bar_y + bar_length + args.colorbar_font_size + 20)
-    canvas = Image.new("RGB", (canvas_width, canvas_height), args.background)
-    draw = ImageDraw.Draw(canvas)
-    for column, label in enumerate(COLUMN_LABELS):
-        center_x = image_left + column * column_stride + tile_width // 2
-        draw.text((center_x, args.gap + header_center), label,
-                  font=font, fill="black", anchor="mm")
-    block_y = args.gap + header_height
-    for block_index, (block, (top, bottom), block_height) in enumerate(zip(blocks, crop_bounds, block_heights)):
-        if block_index < len(BLOCK_LABELS):
-            draw.text((args.gap + label_width // 2, block_y + block_height // 2),
-                      BLOCK_LABELS[block_index], font=block_font, fill="black", anchor="mm")
-        for row_index, row in enumerate(block):
-            y = block_y + row_index * (bottom - top + args.line_space)
-            for column, tile in enumerate(row):
-                x = image_left + column * column_stride
-                offset = (tile_height - tile.height) // 2
-                crop_top = max(0, top - offset)
-                crop_bottom = min(tile.height, bottom - offset)
-                if crop_top < crop_bottom:
-                    canvas.paste(tile.crop((0, crop_top, tile.width, crop_bottom)),
-                                 (x + (tile_width - tile.width) // 2, y + offset + crop_top - top))
-        block_y += block_height + args.block_space
-    unit_y = bar_y - args.colorbar_font_size - 20
-    if unit_y < args.colorbar_font_size:
-        # At the top edge, put the unit below the bar to keep it visible.
-        unit_y = bar_y + bar_length + args.colorbar_font_size + 10
-    draw.text((bar_x, unit_y), "(mm)", font=colorbar_font, fill="black", anchor="lb")
-    # High distances are blue at the top; low distances are red at the bottom.
-    cmap = colormaps["jet_r"]
-    for index in range(bar_length):
-        color = tuple(round(channel * 255) for channel in cmap(1 - index / (bar_length - 1))[:3])
-        draw.line((bar_x, bar_y + index, bar_x + args.colorbar_thickness - 1, bar_y + index), fill=color)
-    draw.rectangle((bar_x, bar_y, bar_x + args.colorbar_thickness - 1, bar_y + bar_length - 1), outline="black")
-    for tick, label in enumerate(tick_labels):
-        tick_y = bar_y + round((bar_length - 1) * (1 - tick / 4))
-        draw.line((bar_x + args.colorbar_thickness, tick_y, bar_x + args.colorbar_thickness + 6, tick_y), fill="black")
-        draw.text((bar_x + args.colorbar_thickness + 12, tick_y), label,
-                  font=colorbar_font, fill="black", anchor="lm")
-    background = Image.new("RGB", canvas.size, args.background)
-    content_bounds = ImageChops.difference(canvas, background).getbbox()
-    if content_bounds is not None and content_bounds[3] < canvas.height:
-        canvas = canvas.crop((0, 0, canvas.width, content_bounds[3]))
-
+    if len(args.clim) == 1:
+        args.clim.insert(0, 0.0)
+    if len(args.clim) != 2 or not all(map(math.isfinite, args.clim)) or args.clim[0] >= args.clim[1]:
+        parser.error("--clim expects a positive MAX or finite MIN MAX with MIN < MAX")
+    if min(args.gap, args.column_gap, args.line_space, args.row_padding, args.block_space,
+           args.header_gap, args.left_label_gap, args.colorbar_gap, *(args.colorbar_position or [])) < 0:
+        parser.error("gaps, padding and coordinates must be nonnegative")
+    if min(args.font_size, args.block_font_size, args.view_font_size,
+           args.colorbar_font_size, args.colorbar_thickness) < 1:
+        parser.error("font sizes and colorbar thickness must be positive")
+    if args.colorbar_length is not None and args.colorbar_length < 2:
+        parser.error("colorbar length must be at least 2 pixels")
+    try:
+        cases = load_cases(args.folder.expanduser().resolve(), args.folders)
+        canvas = compose(cases, args)
+    except ValueError as exc:
+        parser.error(str(exc))
     output = args.output.expanduser()
     if not output.is_absolute():
         output = SCRIPT_DIR / output
     output.parent.mkdir(parents=True, exist_ok=True)
     canvas.save(output)
-    print(f"saved {output.resolve()} ({len(blocks)} blocks)")
+    print(f"saved {output.resolve()} ({canvas.width} x {canvas.height}, {len(cases)} cases)")
 
 
 if __name__ == "__main__":

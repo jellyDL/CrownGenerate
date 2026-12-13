@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Render crown meshes with an IntraoralScan-style occlusion color map.
 
-Negative implicit distance: blue-violet penetration; zero: red contact;
-positive clearance: red through yellow to green; beyond MAX: white.
+Negative distances are blue-violet. Zero through MIN is red. Clearance
+from MIN to MAX runs from red through yellow to green. Above MAX is white.
 This matches the manual's color semantics, not its proprietary computation.
 """
 from __future__ import annotations
@@ -13,7 +13,7 @@ import numpy as np
 import pyvista as pv
 from PIL import Image
 from occlusion_colormap_shining3d import (
-    BACKGROUND_COLOR, DEFAULT_LIMITS, PENETRATION_COLOR, occlusion_colormap,
+    BACKGROUND_COLOR, DEFAULT_LIMITS, PENETRATION_COLOR, clearance_limits, occlusion_colormap,
 )
 
 
@@ -51,7 +51,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("folder", type=Path)
     parser.add_argument("--clim", nargs="+", type=float, default=DEFAULT_LIMITS,
-                        help="clearance range in mm: MAX or 0 MAX (default: 0 0.2); negative distances are blue-violet")
+                        help="MAX or MIN MAX in mm (default: 0 0.2). 0 through MIN is red. Only negative distances are blue-violet.")
     # 删除多少三角面片，值越大删除越多
     parser.add_argument("--jaw-reduction", type=float, default=0.9,
                         help="∂ 0 keeps all (default: 0.9)")
@@ -61,11 +61,10 @@ def main() -> None:
     args = parser.parse_args()
     if not 0 <= args.crop_percent < 50:
         parser.error("--crop-percent must be in [0, 50)")
-    if len(args.clim) not in (1, 2):
-        parser.error("--clim expects MAX or MIN MAX")
-    vmin, vmax = (0.0, args.clim[0]) if len(args.clim) == 1 else args.clim
-    if not np.isfinite(vmin) or not np.isfinite(vmax) or vmin != 0 or vmax <= 0:
-        parser.error("--clim requires MIN=0 and finite MAX>0; negative distances use the penetration color")
+    try:
+        vmin, vmax = clearance_limits(args.clim)
+    except ValueError as exc:
+        parser.error(str(exc))
     if not np.isfinite(args.jaw_reduction) or not 0 <= args.jaw_reduction < 1:
         parser.error('--jaw-reduction must be finite and in [0, 1)')
     folder = args.folder.expanduser().resolve()
@@ -80,6 +79,9 @@ def main() -> None:
     jaw.points = np.asarray(jaw.points) + np.asarray(translation)
     # Only simplify the displayed wireframe; distances use the full surface.
     wire_jaw = jaw.decimate(args.jaw_reduction, inplace=False) if args.jaw_reduction else jaw
+    # Keep the physical threshold for penetration at zero when interpolating
+    # signed distances across triangles. MIN shifts only the start of the ramp.
+    cmap = occlusion_colormap(red_fraction=vmin / vmax)
     for stem in ("gt", "our", "ablation"):
         crown = pv.read(folder / f"{stem}.stl")
         crown.points = np.asarray(crown.points) + np.asarray(translation)
@@ -102,8 +104,8 @@ def main() -> None:
         plotter.set_background("white")
         plotter.add_mesh(wire_jaw, color="#a8aaa5", style="wireframe", line_width=2.0,
                          opacity=0.32, show_edges=True)
-        plotter.add_mesh(crown, scalars="surface_distance", cmap=occlusion_colormap(),
-                         clim=(vmin, vmax), smooth_shading=True,
+        plotter.add_mesh(crown, scalars="surface_distance", cmap=cmap,
+                         clim=(0.0, vmax), smooth_shading=True,
                          below_color=PENETRATION_COLOR,
                          nan_color=BACKGROUND_COLOR, nan_opacity=1.0,
                          show_scalar_bar=False)

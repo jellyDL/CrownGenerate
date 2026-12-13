@@ -14,7 +14,7 @@ from itertools import groupby
 from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont, ImageOps
-from occlusion_colormap_shining3d import PENETRATION_COLOR, occlusion_colormap
+from occlusion_colormap_shining3d import PENETRATION_COLOR, clearance_limits, occlusion_colormap
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 ROW_FILES = ("gt_heatmap.png", "ablation_heatmap.png", "our_heatmap.png")
@@ -277,7 +277,8 @@ def main() -> None:
     parser.add_argument("--tooth-groups", action=argparse.BooleanOptionalAction, default=None,
                         help="label consecutive cases by tooth type and add space between groups")
     parser.add_argument("--background", default="white")
-    parser.add_argument("--clim", nargs="+", type=float, default=[0, 0.6], help="clearance limits in mm: MAX or 0 MAX (Fig. 7: 0 0.6); match step2")
+    parser.add_argument("--clim", nargs="+", type=float, default=[0, 0.6],
+                        help="MAX or MIN MAX in mm (default: 0 0.6). Use the same limits as step2.")
     parser.add_argument("--colorbar-length", type=int, help="length of the clearance scale in pixels")
     parser.add_argument("--colorbar-position", nargs=2, type=int,
                         metavar=("X", "Y"), help="colorbar top-left position in pixels")
@@ -300,9 +301,10 @@ def main() -> None:
         parser.error("--corner-width must be positive")
     if min(args.label_gap, args.group_gap) < 0:
         parser.error("label and group gaps must be nonnegative")
-    if len(args.clim) not in (1, 2): parser.error("--clim expects MAX or MIN MAX")
-    vmin, vmax = (0.0, args.clim[0]) if len(args.clim) == 1 else args.clim
-    if not all(math.isfinite(v) for v in (vmin, vmax)) or vmin != 0 or vmax <= 0: parser.error("--clim requires MIN=0 and finite MAX>0; negative distances use the penetration color")
+    try:
+        vmin, vmax = clearance_limits(args.clim)
+    except ValueError as exc:
+        parser.error(str(exc))
     if min(args.gap, args.row_gap, args.column_gap, args.header_gap, args.colorbar_gap, args.colorbar_unit_gap) < 0 or args.font_size <= 0: parser.error("gaps must be nonnegative and font-size must be positive")
     if args.colorbar_thickness <= 0 or args.colorbar_font_size <= 0: parser.error("colorbar dimensions and font size must be positive")
     root = args.folder.expanduser().resolve()
@@ -375,6 +377,8 @@ def main() -> None:
     colorbar_font = load_font(args.colorbar_font_size)
     tick_count = 5
     tick_labels = [f"{vmin + (vmax - vmin) * i / (tick_count - 1):.4g}" for i in range(tick_count)]
+    if vmin > 0:
+        tick_labels[0] = f"0–{vmin:.4g}"
     tick_width = max(colorbar_font.getlength(x) for x in tick_labels + ["<0"])
     penetration_height = max(12, args.colorbar_font_size)
     # The negative-distance category is discrete. Leave space between it and zero.
@@ -393,14 +397,15 @@ def main() -> None:
     draw = ImageDraw.Draw(canvas)
     canvas.paste(grid, (0, 0))
     draw.text((unit_x, unit_bottom), "(mm)", font=colorbar_font, fill="black", anchor="mb")
-    # Negative distance is blue-violet. Clearance runs from red at zero
-    # through yellow to green, using the exact same lookup table as step2.
-    cmap = occlusion_colormap()
+    # The bar shows MIN to MAX. Its first label covers the red interval from zero to MIN.
+    ramp_start = vmin / vmax
+    cmap = occlusion_colormap(red_fraction=ramp_start)
     draw.rectangle((bar_x, cap_top, bar_x + args.colorbar_thickness - 1, cap_bottom - 1),
                    fill=PENETRATION_COLOR, outline=None if detail else "black")
     draw.text((tick_x, (cap_top + cap_bottom) // 2), "<0", font=colorbar_font, fill="black", anchor="lm")
     for index in range(bar_length):
-        color = tuple(round(c * 255) for c in cmap(index / (bar_length - 1))[:3])
+        position = ramp_start + (1 - ramp_start) * (index / (bar_length - 1))
+        color = tuple(round(c * 255) for c in cmap(position)[:3])
         draw.line((bar_x, bar_y + index, bar_x + args.colorbar_thickness - 1, bar_y + index), fill=color)
     if not detail:
         draw.rectangle((bar_x, bar_y, bar_x + args.colorbar_thickness - 1, bar_y + bar_length - 1), outline="black")

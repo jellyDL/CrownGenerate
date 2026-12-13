@@ -5,8 +5,10 @@
 python step3_merge_imgs.py \
   --layout detail \
   --detail-zoom 2.3 \
+  --corner-width 9 \
   --clim 0 0.6 \
   --tooth-groups \
   --colorbar-length 900 \
   --colorbar-position 4900 1800 \
-  --colorbar-thickness 65
+  --colorbar-thickness 65 \
+  --corner-width 6

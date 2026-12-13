@@ -82,14 +82,18 @@ def draw_pair(canvas, draw, panel, x, y, box, args):
     canvas.paste(inset, (inset_x, inset_y))
     draw.rectangle((inset_x, inset_y, inset_x + side - 1, inset_y + side - 1),
                    outline="#8F8F8F", width=4)
-    # Four short corners leave the contact area visible against the wireframe.
+    # Keep the four corners open, with a white keyline against the wireframe.
     left, top, right, bottom = (round(v) for v in box)
-    arm = min(35, (right - left) // 3)
-    for px, dx in ((x + left, arm), (x + right, -arm)):
-        for py, dy in ((y + top, arm), (y + bottom, -arm)):
-            points = [(px + dx, py), (px, py), (px, py + dy)]
-            draw.line(points, fill="white", width=11)
-            draw.line(points, fill="#404040", width=5)
+    arm = min(42, (right - left) // 3)
+    stroke = args.corner_width
+    halo = max(1, stroke // 2)
+    layers = ((stroke + 2 * halo, arm + halo, "white"), (stroke, arm, "#15202A"))
+    for px, sx in ((x + left, 1), (x + right, -1)):
+        for py, sy in ((y + top, 1), (y + bottom, -1)):
+            for width, length, color in layers:
+                half = width // 2
+                draw.line((px - sx * half, py, px + sx * length, py), fill=color, width=width)
+                draw.line((px, py - sy * half, px, py + sy * length), fill=color, width=width)
 
 
 def detail_columns(rows, fdis, names, args):
@@ -244,6 +248,8 @@ def main() -> None:
                         help="magnification relative to the full view (default: 2.2)")
     parser.add_argument("--detail-size", type=int, default=340, help="inset side in pixels (default: 340)")
     parser.add_argument("--detail-gap", type=int, default=50, help="gap between overview and inset (default: 50)")
+    parser.add_argument("--corner-width", type=int, default=9, metavar="PX",
+                        help="corner stroke width in pixels, excluding the white outline (default: %(default)s)")
     parser.add_argument("--detail-center", nargs=3, action="append", default=[], metavar=("CASE", "X", "Y"),
                         help="case folder name and center in source pixels from top left (repeat per case)")
     selection = parser.add_mutually_exclusive_group()
@@ -290,6 +296,8 @@ def main() -> None:
         parser.error("--detail-zoom must be finite and positive")
     if args.detail_size <= 0 or args.detail_gap < 0:
         parser.error("--detail-size must be positive and --detail-gap nonnegative")
+    if args.corner_width <= 0:
+        parser.error("--corner-width must be positive")
     if min(args.label_gap, args.group_gap) < 0:
         parser.error("label and group gaps must be nonnegative")
     if len(args.clim) not in (1, 2): parser.error("--clim expects MAX or MIN MAX")

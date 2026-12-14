@@ -154,7 +154,7 @@ def case_columns(rows, fdis, args):
     """Place one case per column, keeping its three original panels vertically aligned."""
     font = load_font(args.font_size)
     bold = load_font(args.font_size, bold=True)
-    labels = ["Reference\ncrown" if s == "Reference Crown" else s for s in args.labels]
+    labels = ["Reference\nCrown" if s == "Reference Crown" else s for s in args.labels]
     label_width = math.ceil(max(font.getlength(line) for s in labels for line in s.splitlines()))
     tile_w = max(im.width for row in rows for im in row)
     tile_h = max(im.height for row in rows for im in row)
@@ -290,7 +290,7 @@ def main() -> None:
         if getattr(args, attr) is None:
             setattr(args, attr, current if detail else legacy)
     if args.labels is None:
-        args.labels = ("Reference crown" if detail else "Reference Crown", "I-Opposing", "Full model")
+        args.labels = ("Reference Crown" if detail else "Reference Crown", "I-Opposing", "Full Model")
     if args.tooth_groups is None:
         args.tooth_groups = detail or by_case
     if not math.isfinite(args.detail_zoom) or args.detail_zoom <= 0:

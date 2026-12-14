@@ -16,7 +16,7 @@ from PIL import Image, ImageChops, ImageDraw, ImageFont
 
 SCRIPT_DIR = Path(__file__).resolve().parent
 COLUMNS = (
-    ("Reference crown", "gt"),
+    ("Reference Crown", "gt"),
     ("Single-stage", "ablation_match"),
     ("Two-stage", "our"),
 )

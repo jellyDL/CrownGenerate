@@ -376,11 +376,13 @@ where \(\mathcal{P}(q)\) is the retrieved point set and \(\bar n(p)\) is the arc
 \qquad x_1^S\sim\mathcal{N}(0,I).
 \label{eq:structure_inference_ode}
 \end{equation}
+where \(v_{\theta_S}\) is the Structure DiT velocity field with parameters \(\theta_S\), and \(t\) is the flow time.
 \begin{equation}
 O_{\mathrm{sc}}=\textnormal{S-Dec}(\mathrm{Denorm}(\hat x_0^S)),
 \qquad \hat O=\{c:O_{\mathrm{sc}}(c)>\tau_{\mathrm{occ}}\}.
 \label{eq:occupancy_support_selection}
 \end{equation}
+where \(O_{\mathrm{sc}}\) is the occupancy score field, \(c\) indexes latent-grid cells, \(\tau_{\mathrm{occ}}\) is the occupancy threshold, and \(\mathrm{Denorm}\) denotes inverse latent normalization.
 
 %% 3.4.2
 \subsubsection{Feature Flow}\label{subsec3_4_2}

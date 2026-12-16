@@ -344,6 +344,13 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 \bigskip
 
 \textbf{Neighborhood Condition $N(\hat{O})$.} For each query coordinate \(q\), the Feature Flow encoder retrieves nearby points from both arches and the margin line. An MLP encodes their relative offsets, distances, and normals, with zero-filled normal channels for margin points. At inference, these descriptors form \(N(\hat{O})\) on the generated support.
+\begin{equation}
+N(q)=\operatorname{MLP}_{N}\!\left(
+[p-q;\ \|p-q\|_2;\ \bar n(p)]_{p\in\mathcal{P}(q)}
+\right),
+\label{eq:neighborhood_dental_condition}
+\end{equation}
+where \(\mathcal{P}(q)\) is the retrieved point set and \(\bar n(p)\) is the arch normal or zero for margin points.
 
 \begin{figure*}[t]  % [t] 表示尽量放在页面顶部
     \centering % 图片居中
@@ -363,11 +370,28 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 \hspace{2em}Structure Flow generates the sparse support for subsequent feature generation (Fig.~\ref{fig:figure_feature_condition_detail}, top). The multiscale encoder maps the maxillary, mandibular, and margin inputs to global and spatial features, with the FDI embedding incorporated into the global condition. In the structure branch, a diffusion transformer (DiT)~\cite{peebles2023scalable} receives these features through two pathways. The projected global condition and coarse voxel tokens provide case-level and spatial context for dental cross-attention. Spatial features are also pooled onto the latent grid and linearly projected into each DiT block.
 
 \hspace{2em}Structure DiT processes flattened tokens from the noisy latent \(x_t^S\) through time-modulated self-attention, dental cross-attention with aligned features added to its residual, and feed-forward layers. The output projection predicts a velocity field, which an ordinary differential equation (ODE) solver integrates from Gaussian noise to the endpoint \(\hat{x}_0^S\). After denormalization, the frozen structure decoder (S-Dec)~\cite{Xiang2025TRELLIS,xiang2026native} converts this latent into occupancy scores. S-Dec and the structure encoder (S-Enc) retain the pretrained structure codec without architectural changes or task-specific retraining, whereas the FDG-attribute decoder is a separate task-trained VAE (Sec.~\ref{subsubsec3_2_2}). Occupancy selection yields the active support \(\hat{O}\), defining the coordinates for Feature Flow.
+\begin{equation}
+\frac{\mathrm{d}x_t^S}{\mathrm{d}t}
+=v_{\theta_S}(x_t^S,t;G_S,V_S),
+\qquad x_1^S\sim\mathcal{N}(0,I).
+\label{eq:structure_inference_ode}
+\end{equation}
+\begin{equation}
+O_{\mathrm{sc}}=\textnormal{S-Dec}(\mathrm{Denorm}(\hat x_0^S)),
+\qquad \hat O=\{c:O_{\mathrm{sc}}(c)>\tau_{\mathrm{occ}}\}.
+\label{eq:occupancy_support_selection}
+\end{equation}
 
 %% 3.4.2
 \subsubsection{Feature Flow}\label{subsec3_4_2}
 
 \hspace{2em}Feature Flow generates local latent features on the active support via condition fusion, Feature DiT, and ODE integration (Fig.~\ref{fig:figure_feature_condition_detail}, bottom). It operates on the support \(S\) at \(q\in S\), with \(S=O\) in training and \(S=\hat{O}\) at inference. Noisy features \(x_t^F(q)\) first pass through a residual adapter. In the residual-injection branch, linear maps project the global condition and voxel features at \(q\). In the local-modulation branch, MLPs fuse the neighborhood descriptor \(N(\cdot)\) with structural context from axial occupancy at each query position. Both branches add to the adapted features, forming fused tokens that combine dental and structural context.
+\begin{equation}
+h_t^F(q)=A_{\mathrm{res}}(x_t^F(q))
++R_{\mathrm{res}}(G_F,V_F(q))+M_{\mathrm{loc}}(N(q;S),A(q)),
+\label{eq:feature_condition_fusion}
+\end{equation}
+where \(A_{\mathrm{res}}\) is the residual adapter, \(R_{\mathrm{res}}\) denotes linear residual injection, \(M_{\mathrm{loc}}\) is the local modulation, and \(A(q)\) is the axial occupancy context.
 
 \hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support-feature representation. Algorithm~\ref{alg:two_stage_cfm} separates the two modes explicitly: training samples the reference-latent path and evaluates the objectives in Sec.~\ref{subsec3_5_2}, whereas inference integrates the learned velocity fields from Gaussian noise to produce $\hat Z=(\hat O,\hat F)$.
 

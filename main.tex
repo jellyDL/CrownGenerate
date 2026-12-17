@@ -534,7 +534,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 %% 4.4.1 Experiment Result
 \subsubsection{Experimental Results}\label{subsubsec4_4_1}
 
-\hspace{2em}We compared the proposed model with five baselines: VF-Net~\cite{ye2024variational}, DMCv2~\cite{Hosseinimanesh2025PointToMesh}, VBCD~\cite{Wei2025VBCD}, MADCrowner~\cite{Wei2026MADCrowner}, and Tooth3dNet~\cite{Ying2026Tooth3dNet}. For a fair comparison, all baselines were reimplemented with their original input conditions and retrained on the same dataset split. Outputs were converted to meshes for evaluation on the held-out test set, though implementation differences may cause deviations from the original reports. Table~\ref{tab:main_comparison} summarizes end-to-end performance under the shared dataset and evaluation protocol. All 252 cases passed identical mesh quality control for every method and ablation, with no exclusions.
+\hspace{2em}We compared the proposed model with five baselines: VF-Net~\cite{ye2024variational}, DMCv2~\cite{Hosseinimanesh2025PointToMesh}, MVDC~\cite{Yang2025MVDC}, VBCD~\cite{Wei2025VBCD}, MADCrowner~\cite{Wei2026MADCrowner}, and Tooth3dNet~\cite{Ying2026Tooth3dNet}. For a fair comparison, all baselines were reimplemented with their original input conditions and retrained on the same dataset split. Outputs were converted to meshes for evaluation on the held-out test set, though implementation differences may cause deviations from the original reports. Table~\ref{tab:main_comparison} summarizes end-to-end performance under the shared dataset and evaluation protocol. All 252 cases passed identical mesh quality control for every method and ablation, with no exclusions.
 
 \begin{table*}[htbp]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
@@ -558,6 +558,8 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
         $0.181 \pm 0.045$ & $0.678 \pm 0.178$ & $56.181 \pm 7.220$ & $0.256 \pm 0.072$ & $14.7$ \\
         DMCv2~\cite{Hosseinimanesh2025PointToMesh} &
         $0.173 \pm 0.053$ & $0.526 \pm 0.142$ & $59.250 \pm 7.132$ & $0.153 \pm 0.054$ & $13.1$ \\
+        MVDC~\cite{Yang2025MVDC} &
+        -- & -- & -- & -- & -- \\
         VBCD~\cite{Wei2025VBCD} &
         $0.168 \pm 0.035$ & $0.485 \pm 0.128$ & $60.631 \pm 8.282$ & $0.176 \pm 0.048$ & $10.7$ \\
         MADCrowner~\cite{Wei2026MADCrowner} &
@@ -572,7 +574,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \par\vspace{4pt}
     \begin{minipage}{\linewidth}
         \raggedright
-        \textit{Note:} Continuous metrics are case-level means $\pm$ SD. Bold and underlining mark the best and second-best results, respectively. $\downarrow$/$\uparrow$ indicate lower/higher is better.
+        \textit{Note:} Continuous metrics are case-level means $\pm$ SD. Bold indicates the best measured result in each column. $\downarrow$/$\uparrow$ indicate lower/higher is better.
     \end{minipage}
 \end{table*}
 

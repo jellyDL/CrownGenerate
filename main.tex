@@ -452,18 +452,18 @@ $\hat F\leftarrow\{\mathrm{Denorm}(x_{t=0}^F(q)):q\in S\}$; $\hat Z\leftarrow(\h
 %% 3.5.1
 \subsubsection{VAE Reconstruction and Geometric Regularization}\label{subsubsec3_5_1}
 
-\hspace{2em}The VAE reconstructs oriented signed-FDG attributes using an objective regularized by Kullback--Leibler (KL) divergence to preserve local geometry and surface orientation:
+\hspace{2em}The VAE reconstructs oriented signed-FDG attributes by minimizing
 \begin{equation}
 L_{\mathrm{VAE}} = L_{\mathrm{attr}} + \lambda L_{\mathrm{KL}}
 + L_{\mathrm{surf}} + L_{\mathrm{smooth}} + L_{\mathrm{cons}},
 \label{eq:vae_training_objective}
 \end{equation}
-where \(\lambda\) weights the KL term. \(L_{\mathrm{attr}}\) combines vertex-offset mean squared error (MSE) and midpoint error with binary cross-entropy (BCE) for intersection, sign, and subdivision supervision. The latter two use distance and triangulation outputs, supervised by reference signs and triangulations, respectively. \(L_{\mathrm{KL}}\) aligns the latent posterior with a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{surf}}\) supervises distances and normals via smooth \(L_1\) loss and \(1-\hat{n}^{\top}n\) for normals \(\hat{n},n\). \(L_{\mathrm{smooth}}\) applies the same penalty to axial and Laplacian errors in vertex, distance, and normal fields. \(L_{\mathrm{cons}}\) penalizes the difference between the predicted and reference residuals, both following the same form:
+where \(\lambda\) weights the Kullback--Leibler (KL) divergence of the latent posterior from a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{attr}}\) combines vertex-offset mean squared error (MSE), midpoint error, and binary cross-entropy (BCE) for intersection, sign, and subdivision. \(L_{\mathrm{KL}}\) aligns the latent posterior with a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{surf}}\) supervises distances and normals via smooth \(L_1\) loss and \(1-\hat{n}^{\top}n\) for normals \(\hat{n},n\). \(L_{\mathrm{smooth}}\) applies the same penalties to axial and Laplacian errors in vertex, distance, and normal fields. \(L_{\mathrm{cons}}\) penalizes differences between predicted and reference residuals of the form
 \begin{equation}
 r_{ij}=d_i-d_j-\tfrac12(n_i+n_j)^{\top}(c_i-c_j),
 \label{eq:distance_normal_residual}
 \end{equation}
-where \(i,j\) index neighboring active cells and \(c_i,d_i,n_i\) denote grid coordinates, grid-spacing-unit signed distances, and normalized normals. Cells with edge projections were omitted; remaining residuals used clipped distances, including saturated pairs. Reference cases with invalid normal fields are rejected during preprocessing. Detail reconstruction within \(L_{\mathrm{surf}}\) combines vertex/distance and normal errors. Normal-variation weights highlight detail in the neighborhood, residual, and reconstruction terms. Settings are given in Sec.~\ref{subsec4_3}.
+where \(i,j\) index neighboring active cells and \(c_i,d_i,n_i\) denote grid coordinates, signed distances in grid-spacing units, and normalized normals. Preprocessing excludes reference cases with invalid normal fields. We omit cells with edge projections and compute residuals from clipped distances, retaining saturated pairs. Normal-variation weights emphasize detail in the neighborhood, residual, and reconstruction terms. Settings are given in Sec.~\ref{subsec4_3}.
 
 %% 3.5.2
 \subsubsection{Structure Flow and Feature Flow Objectives}\label{subsec3_5_2}

@@ -151,7 +151,7 @@
 
 %% Author affiliation
 \affiliation[a]{
-department={State Key Laboratory of Fluid Power and Mechatronic Systems, School of Mechanical Engineering},
+department={State Key Laboratory of Fluid Power and Mechatronic Systems, School of Mechanical Engineering,},
 organization={Zhejiang University},
             % addressline={},
             city={Hangzhou},
@@ -160,7 +160,7 @@ organization={Zhejiang University},
             country={China}}
 
 \affiliation[b]{
-department={Zhejiang Key Laboratory of Advanced Equipment Manufacturing and Measurement Technology, School of Mechanical Engineering},
+department={Zhejiang Key Laboratory of Advanced Equipment Manufacturing and Measurement Technology, School of Mechanical Engineering,},
 organization={Zhejiang University},
             % addressline={},
             city={Hangzhou},
@@ -306,7 +306,7 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 
 \hspace{2em}The FDG stores geometric information only in active cells near the crown surface, avoiding dense high-resolution voxel grids~\cite{xiang2026native}. For active cell \(j\), \(c_j\) denotes its integer grid coordinate and \(x_j\) its center in the aligned physical domain. Standard FDG~\cite{Shen2023FlexiCubes} records the local dual-grid vertex offset \(v_j\in[0,1]^3\) and three axis-aligned intersection indicators \(b_j\in\{0,1\}^3\). These attributes encode geometry and connectivity but lack explicit signed-distance and normal cues, potentially hindering surface-side discrimination, orientation learning, and fine-detail reconstruction.
 
-\hspace{2em}We therefore augment the FDG attributes with a truncated signed distance and an oriented normal. Before nearest-surface queries, reference meshes are cleaned and consistently oriented. In Fig.~\ref{fig:figure_oriented_signed_fdg_detail}, let \(p_j\) be the closest point on the reference surface to \(x_j\), \(n_j^f\) the unit normal of the closest face, and \(n_j\) the normalized, barycentrically interpolated vertex normal at \(p_j\), with \(n_j=n_j^f\) if the interpolation is degenerate. With physical grid spacing \(\Delta\) and dimensionless truncation bound \(\tau\), the truncated signed distance is defined as:
+\hspace{2em}We therefore augment the FDG attributes with a truncated signed distance and an oriented normal. Before nearest-surface queries, reference meshes are cleaned and consistently oriented. In Fig.~\ref{fig:figure_oriented_signed_fdg_detail}, let \(p_j\) be the closest point on the reference surface to \(x_j\), \(n_j^f\) the unit normal of the closest face, and \(n_j\) the normalized, barycentrically interpolated vertex normal at \(p_j\), with \(n_j=n_j^f\) if the interpolation is degenerate. With physical grid spacing \(\Delta\) and dimensionless truncation bound \(\tau\), the truncated signed distance is defined as
 \begin{equation}
 d_j=\operatorname{clip}\!\left(
 \operatorname{sign}\!\left[(x_j-p_j)^\top n_j^f\right]
@@ -379,13 +379,13 @@ where \(\mathcal{P}(q)\) is the retrieved point set and \(\bar n(p)\) is the arc
 \begin{equation}
 \frac{\mathrm{d}x_t^S}{\mathrm{d}t}
 =v_{\theta_S}(x_t^S,t;G_S,V_S),
-\qquad x_1^S\sim\mathcal{N}(0,I).
+\qquad x_1^S\sim\mathcal{N}(0,I),
 \label{eq:structure_inference_ode}
 \end{equation}
 where \(v_{\theta_S}\) is the Structure DiT velocity field with parameters \(\theta_S\), and \(t\) is the flow time.
 \begin{equation}
 O_{\mathrm{sc}}=\textnormal{S-Dec}(\mathrm{Denorm}(\hat x_0^S)),
-\qquad \hat O=\{c:O_{\mathrm{sc}}(c)>\tau_{\mathrm{occ}}\}.
+\qquad \hat O=\{c:O_{\mathrm{sc}}(c)>\tau_{\mathrm{occ}}\},
 \label{eq:occupancy_support_selection}
 \end{equation}
 where \(O_{\mathrm{sc}}\) is the occupancy score field, \(c\) indexes latent-grid cells, \(\tau_{\mathrm{occ}}\) is the occupancy threshold, and \(\mathrm{Denorm}\) denotes inverse latent normalization.
@@ -401,7 +401,7 @@ h_t^F(q)=A_{\mathrm{res}}(x_t^F(q))
 \end{equation}
 where \(A_{\mathrm{res}}\) is the residual adapter, \(R_{\mathrm{res}}\) denotes linear residual injection, \(M_{\mathrm{loc}}\) is the local modulation, and \(A(q)\) is the axial occupancy context.
 
-\hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support-feature representation. Algorithm~\ref{alg:two_stage_cfm} separates the two modes explicitly: training samples the reference-latent path and evaluates the objectives in Sec.~\ref{subsec3_5_2}, whereas inference integrates the learned velocity fields from Gaussian noise to produce $\hat Z=(\hat O,\hat F)$.
+\hspace{2em}The fused tokens enter Feature DiT with their coordinates. Sparse self-attention exchanges information within the support, while dental cross-attention accesses global and coarse voxel tokens from the condition encoder. Time modulation conditions the flow time. Feature DiT and its output adapter predict a velocity at each coordinate. The ODE solver integrates these velocities from Gaussian noise with fixed support. Omitted cells therefore cannot be recovered, and falsely activated cells may add spurious surface elements. The resulting features are denormalized to obtain \(\hat F\). At inference, $\hat F$ pairs with $\hat O$ to form $\hat Z=(\hat O,\hat F)$ for frozen VAE decoding. Here, $x_t^F(q)$ is the noisy feature latent at $q$ and $t$, $\hat F$ denotes the generated local feature field, and $\hat Z$ denotes the predicted support-feature representation. Algorithm~\ref{alg:two_stage_cfm} separates the two modes explicitly: training samples the reference-latent path and evaluates the objectives in Sec.~\ref{subsec3_5_2}, whereas inference integrates the learned velocity fields from Gaussian noise to produce $\hat Z=(\hat O,\hat F)$.
 
 \begin{algorithm}[!htb]
 \caption{Two-stage conditional flow matching for crown generation.}
@@ -411,8 +411,8 @@ where \(A_{\mathrm{res}}\) is the residual adapter, \(R_{\mathrm{res}}\) denotes
 \SetKwInput{Notation}{Notation}
 \renewcommand{\baselinestretch}{1}\scriptsize\selectfont
 
-\KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, mode $\mathrm{train}$ or $\mathrm{infer}$, and reference latents $(x_0^S,x_0^F)$ with support $O$ for training}
-\KwOut{Training losses $(L_{\mathrm{Structure}},L_{\mathrm{Feature}})$ or predicted latent $\hat Z=(\hat O,\hat F)$ at inference}
+\KwIn{Conditions $(G_S,V_S,G_F,V_F)$, neighborhood descriptor $N(\cdot)$, noise scale $\sigma$, ODE solver $\Phi$, occupancy threshold $\tau_{\rm occ}$, mode $\mathrm{train}$ or $\mathrm{infer}$, and reference latents $(x_0^S,x_0^F)$ with support $O$ for training.}
+\KwOut{Training losses $(L_{\mathrm{Structure}},L_{\mathrm{Feature}})$ or predicted latent $\hat Z=(\hat O,\hat F)$ at inference.}
 \Notation{$O,\hat O$: reference/predicted active supports; $S$: Feature Flow support ($S=O$ in training, $S=\hat O$ at inference), fixed within each evaluation or integration.}
 \Notation{$x_t^S,x_t^F$: noisy latents; $v_{\theta_S},v_{\theta_F}$: velocity fields; $\Phi$: ODE integration only ($t=1\to0$); $\mathrm{Denorm}$: inverse latent normalization before decoding; $\textnormal{S-Dec},\mathrm{Dec}_{\psi}$: frozen decoders; $\mathrm{Fuse},A(q)$: Sec.~\ref{subsec3_4_2}.}
 

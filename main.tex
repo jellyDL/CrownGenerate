@@ -458,7 +458,7 @@ L_{\mathrm{VAE}} = L_{\mathrm{attr}} + \lambda L_{\mathrm{KL}}
 + L_{\mathrm{surf}} + L_{\mathrm{smooth}} + L_{\mathrm{cons}},
 \label{eq:vae_training_objective}
 \end{equation}
-where \(\lambda\) weights the Kullback--Leibler (KL) divergence of the latent posterior from a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{attr}}\) combines vertex-offset mean squared error (MSE), midpoint error, and binary cross-entropy (BCE) for intersection, sign, and subdivision. \(L_{\mathrm{KL}}\) aligns the latent posterior with a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{surf}}\) supervises distances and normals via smooth \(L_1\) loss and \(1-\hat{n}^{\top}n\) for normals \(\hat{n},n\). \(L_{\mathrm{smooth}}\) applies the same penalties to axial and Laplacian errors in vertex, distance, and normal fields. \(L_{\mathrm{cons}}\) penalizes differences between predicted and reference residuals of the form
+where \(\lambda\) weights the Kullback--Leibler (KL) divergence \(L_{\mathrm{KL}}\) of the latent posterior from a standard normal prior~\cite{Kingma2013AutoEncoding}. \(L_{\mathrm{attr}}\) combines vertex-offset mean squared error (MSE), midpoint error, and binary cross-entropy (BCE) for intersection, sign, and subdivision. \(L_{\mathrm{surf}}\) supervises distances and normals via smooth \(L_1\) loss and \(1-\hat{n}^{\top}n\) for normals \(\hat{n},n\). \(L_{\mathrm{smooth}}\) applies the same penalties to axial and Laplacian errors in vertex, distance, and normal fields. \(L_{\mathrm{cons}}\) penalizes differences between predicted and reference residuals of the form
 \begin{equation}
 r_{ij}=d_i-d_j-\tfrac12(n_i+n_j)^{\top}(c_i-c_j),
 \label{eq:distance_normal_residual}

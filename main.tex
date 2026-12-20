@@ -490,13 +490,13 @@ v_{\theta_S}(x_t^S,t;G_S,V_S),u_t^S
 where the target \(x_0^S\), noisy \(x_t^S\), and velocity \(u_t^S\) follow Eq.~\eqref{eq:flow_training_path}, with \(x_0^S\) obtained by encoding the binary occupancy mask of \(O\) with the S-Enc, the counterpart of S-Dec, followed by normalization. MSE averages over latent entries.
 
 
-\hspace{2em}Feature Flow minimizes a flow-matching loss \(L_{\mathrm{FM}}\) on the reference support with latent and decoded supervision:
+\hspace{2em}Feature Flow minimizes a flow-matching loss \(L_{\mathrm{FM}}\) on the reference support:
 \begin{equation}
 L_{\mathrm{Feature}}=L_{\mathrm{FM}}+\lambda_1L_{\mathrm{rec}}
 +\lambda_2L_{\mathrm{grad}}+\lambda_3L_{\mathrm{dec}}+\lambda_4L_{\mathrm{end}},
 \label{eq:feature_training_objective}
 \end{equation}
-where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{FM}}\) applies time-weighted MSE to the predicted velocity \(v\). Inverting the path gives the one-step training estimate \(\tilde{x}_0=(1-\sigma)x_t-[\sigma+(1-\sigma)t]v\). \(L_{\mathrm{rec}}\) and \(L_{\mathrm{grad}}\) compare \(\tilde{x}_0\) with \(x_0\) using \((1-t)\)-weighted MSE on latent values and axial-neighbor differences, respectively. Velocity and reconstruction terms use normalized target-neighborhood weights. On frozen VAE outputs, \(L_{\mathrm{dec}}\) combines detail, neighborhood, distance, and normal penalties with BCE for sign, intersection, and subdivision. \(L_{\mathrm{end}}\) compares \(x_0^F\) with the endpoint of a differentiable Euler rollout from Gaussian noise on \(O\), using case-balanced MSE in normalized latent space.
+where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{FM}}\) applies time-weighted MSE to the predicted velocity \(v\). Inverting the path gives the one-step estimate \(\tilde{x}_0=(1-\sigma)x_t-[\sigma+(1-\sigma)t]v\).  \(L_{\mathrm{rec}}\) and \(L_{\mathrm{grad}}\) compare \(\tilde{x}_0\) with \(x_0\) using \((1-t)\)-weighted MSE on latent values and axial-neighbor differences, respectively. Velocity and reconstruction terms use normalized target-neighborhood weights. With the VAE frozen, \(L_{\mathrm{dec}}\) combines detail, neighborhood, distance, and normal penalties with BCE for sign, intersection, and subdivision. \(L_{\mathrm{end}}\) compares \(x_0^F\) with a differentiable Euler rollout endpoint from Gaussian noise on \(O\) using case-balanced MSE in normalized latent space.
 
 %% 4
 \section{Experiments and Discussion}\label{sec4}

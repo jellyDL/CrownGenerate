@@ -369,7 +369,7 @@ where \(\mathcal{P}(q)\) is the retrieved point set and \(\bar n(p)\) is the arc
 %% 3.4
 \subsection{Two-Stage Conditional Flow Matching}\label{subsec3_4}
 
-\hspace{2em}The two-stage generation architecture shown in Fig.~\ref{fig:figure_feature_condition_detail} decomposes crown generation into support prediction and local feature generation. Structure Flow predicts the active latent-grid support \(\hat O\), and Feature Flow generates the local feature field \(\hat F\) on this support. Here, \(O\) and \(\hat O\) denote the reference and predicted active supports, respectively. The stages use independent velocity networks while sharing the flow-matching probability path.
+\hspace{2em}The two-stage generation architecture shown in Fig.~\ref{fig:figure_feature_condition_detail} uses independent velocity networks for support prediction and local feature generation while sharing the flow-matching probability path. Here, \(O\) and \(\hat O\) denote the reference and predicted active supports, respectively.
 
 %% 3.4.1
 \subsubsection{Structure Flow}\label{subsec3_4_1}

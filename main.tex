@@ -489,8 +489,7 @@ v_{\theta_S}(x_t^S,t;G_S,V_S),u_t^S
 \end{equation}
 where the target \(x_0^S\), noisy state \(x_t^S\), and velocity \(u_t^S\) follow Eq.~\eqref{eq:flow_training_path}; \(x_0^S\) is obtained by encoding the binary occupancy mask of \(O\) with the S-Enc, followed by normalization. MSE averages over latent entries.
 
-
-\hspace{2em}Feature Flow minimizes a flow-matching loss \(L_{\mathrm{FM}}\) on the reference support:
+\hspace{2em}Feature Flow combines flow matching with auxiliary objectives on the reference support:
 \begin{equation}
 L_{\mathrm{Feature}}=L_{\mathrm{FM}}+\lambda_1L_{\mathrm{rec}}
 +\lambda_2L_{\mathrm{grad}}+\lambda_3L_{\mathrm{dec}}+\lambda_4L_{\mathrm{end}},

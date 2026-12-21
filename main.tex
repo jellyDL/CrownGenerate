@@ -463,7 +463,7 @@ where \(\lambda\) weights the Kullback--Leibler (KL) divergence \(L_{\mathrm{KL}
 r_{ij}=d_i-d_j-\tfrac12(n_i+n_j)^{\top}(c_i-c_j),
 \label{eq:distance_normal_residual}
 \end{equation}
-where \(i,j\) index neighboring active cells and \(c_i,d_i,n_i\) denote grid coordinates, signed distances in grid-spacing units, and normalized normals. Preprocessing excludes reference cases with invalid normal fields. We omit cells with edge projections and compute residuals from clipped distances, retaining saturated pairs. Normal-variation weights emphasize detail in the neighborhood, residual, and reconstruction terms. Settings are given in Sec.~\ref{subsec4_3}.
+where \(i,j\) index neighboring active cells, and \(c_i,d_i,n_i\) denote grid coordinates, signed distances in grid-spacing units, and normalized normals. Preprocessing excludes reference cases with invalid normal fields. We omit cells with edge projections and compute residuals from clipped distances while retaining saturated pairs. Normal-variation weights emphasize detail in the neighborhood, residual, and reconstruction terms. Settings are provided in Sec.~\ref{subsec4_3}.
 
 %% 3.5.2
 \subsubsection{Structure Flow and Feature Flow Objectives}\label{subsec3_5_2}

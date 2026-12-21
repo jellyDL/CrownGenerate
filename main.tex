@@ -537,7 +537,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \hspace{2em}We compared the proposed model with six baselines: VF-Net~\cite{ye2024variational}, DMCv2~\cite{Hosseinimanesh2025PointToMesh}, MVDC~\cite{Yang2025MVDC}, VBCD~\cite{Wei2025VBCD}, MADCrowner~\cite{Wei2026MADCrowner}, and Tooth3dNet~\cite{Ying2026Tooth3dNet}. For a fair comparison, all baselines were reimplemented with their original input conditions and retrained on the same dataset split. Outputs were converted to meshes for evaluation on the held-out test set, though implementation differences may cause deviations from the original reports. Table~\ref{tab:main_comparison} summarizes end-to-end performance under the shared dataset and evaluation protocol. All 252 cases passed identical mesh quality control for every method and ablation, with no exclusions.
 
 \begin{table*}[htbp]
-    \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
+\captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Geometric fidelity and severe antagonist penetration across evaluated methods.}
     \label{tab:main_comparison}
     \centering

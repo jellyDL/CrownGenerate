@@ -394,7 +394,7 @@ where \(O_{\mathrm{sc}}\) is the occupancy score field, \(c\) indexes latent-gri
 %% 3.4.2
 \subsubsection{Feature Flow}\label{subsec3_4_2}
 
-\hspace{2em}Feature Flow generates local latent features on the active support via condition fusion, Feature DiT, and ODE integration (Fig.~\ref{fig:figure_feature_condition_detail}, bottom). It operates on the support \(S\) at \(q\in S\), with \(S=O\) in training and \(S=\hat{O}\) at inference. Noisy features \(x_t^F(q)\) first pass through a residual adapter. In the residual-injection branch, linear maps project the global condition and voxel features at \(q\). In the local-modulation branch, MLPs fuse the neighborhood descriptor \(N(\cdot)\) with structural context from axial occupancy at each query position. Both branches add to the adapted features, forming fused tokens that combine dental and structural context.
+\hspace{2em}Feature Flow generates local latent features on the active support via condition fusion, Feature DiT, and ODE integration (Fig.~\ref{fig:figure_feature_condition_detail}, bottom). It operates on the support \(S\) at \(q\in S\), with \(S=O\) during training and \(S=\hat{O}\) at inference. Noisy features \(x_t^F(q)\) first pass through a residual adapter. In the residual-injection branch, linear maps project the global condition and voxel features at \(q\). In the local-modulation branch, MLPs fuse the neighborhood descriptor \(N(\cdot)\) with structural context from axial occupancy at each query position. The outputs of both branches are added to the adapted features, forming fused tokens that combine dental and structural context.
 \begin{equation}
 h_t^F(q)=A_{\mathrm{res}}(x_t^F(q))
 +R_{\mathrm{res}}(G_F,V_F(q))+M_{\mathrm{loc}}(N(q;S),A(q)),

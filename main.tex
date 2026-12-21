@@ -338,7 +338,7 @@ where subtracting \(0.5\) centers the offset and intersection channels. These at
 %% 3.3
 \subsection{Multiscale Dental Conditions}\label{subsec3_3}
 
-\hspace{2em}This section describes the multiscale dental conditions used by the two generation stages. After alignment and sampling, the maxillary, mandibular, and margin point sets are processed by independent condition encoders for Structure Flow and Feature Flow, indexed by \(d\in\{S,F\}\). Thus, \(G_S\) and \(V_S\) denote the global and voxel-aligned conditions for Structure Flow, while \(G_F\) and \(V_F\) denote those for Feature Flow. Maxillary and mandibular points use positions and surface normals, while margin points use positions only. Source-specific pointwise multilayer perceptrons (MLPs) with learned source embeddings encode each point set. These global, voxel-aligned, and neighborhood conditions provide complementary case-level, spatial, and local context.
+\hspace{2em}This section describes the multiscale dental conditions used by the two generation stages. Following alignment and sampling, independent condition encoders process the maxillary, mandibular, and margin point sets for Structure Flow and Feature Flow, indexed by \(d\in\{S,F\}\). Accordingly, \(G_S\) and \(V_S\) denote the global and voxel-aligned conditions for Structure Flow, while \(G_F\) and \(V_F\) denote their counterparts for Feature Flow. Maxillary and mandibular points use positions and surface normals, whereas margin points use positions only. Source-specific pointwise multilayer perceptrons (MLPs) with learned source embeddings encode each point set. Together, these conditions provide complementary case-level, spatially aligned, and local neighborhood context.
 
 \bigskip
 

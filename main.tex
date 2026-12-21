@@ -221,7 +221,7 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 \section{Introduction}\label{sec1}
 \setlength{\parindent}{0pt}
 
-\hspace{2em}Designing the external morphology of tooth-supported posterior single crowns is central to digital restorative dentistry and requires conditional three-dimensional shape generation that captures both anatomical details and complex spatial relationships~\cite{neupane2026high,Tian2026MCSP,han2027progressive}. The crown must accurately reproduce anatomical features such as cusps, ridges, grooves, and fossae. It must alsomaintain a continuous cervical contour along the manually delineated preparation margin and preserve spatial relationships with adjacent and opposing teeth under static occlusion. The prevailing manual design workflow is labor-intensive and inefficient, hindering more customized and widespread clinical application (Fig.~\ref{fig:solution_comparison}(a)). In this context, our method generates crown drafts directly from case-specific dental conditions for technician review (Fig.~\ref{fig:solution_comparison}(b)).
+\hspace{2em}Designing the external morphology of tooth-supported posterior single crowns is central to digital restorative dentistry and requires conditional three-dimensional shape generation that captures both anatomical details and complex spatial relationships~\cite{neupane2026high,Tian2026MCSP,han2027progressive}. The crown must accurately reproduce anatomical features such as cusps, ridges, grooves, and fossae. It must also maintain a continuous cervical contour along the manually delineated preparation margin and preserve spatial relationships with adjacent and opposing teeth under static occlusion. The prevailing manual design workflow is labor-intensive and inefficient, hindering more customized and widespread clinical application (Fig.~\ref{fig:solution_comparison}(a)). In this context, our method generates crown drafts directly from case-specific dental conditions for technician review (Fig.~\ref{fig:solution_comparison}(b)).
 
 \begin{figure*}[!t]
     \centering
@@ -452,7 +452,7 @@ $\hat F\leftarrow\{\mathrm{Denorm}(x_{t=0}^F(q)):q\in S\}$; $\hat Z\leftarrow(\h
 %% 3.5.1
 \subsubsection{VAE Reconstruction and Geometric Regularization}\label{subsubsec3_5_1}
 
-\hspace{2em}The VAE reconstructs oriented signed-FDG attributes by minimizing:
+\hspace{2em}The VAE reconstructs oriented signed-FDG attributes by minimizing
 \begin{equation}
 L_{\mathrm{VAE}} = L_{\mathrm{attr}} + \lambda L_{\mathrm{KL}}
 + L_{\mathrm{surf}} + L_{\mathrm{smooth}} + L_{\mathrm{cons}},
@@ -510,7 +510,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 %% 4.2
 \subsection{Evaluation Metrics}\label{subsec4_2}
 
-\hspace{2em}To assess geometric consistency, predicted and reference crowns were compared in the shared coordinate frame, preserving positional errors and spatial relationships with the margin line and antagonist dentition. All methods generated external crowns, predictions were compared with margin-clipped references without further clipping. After method-specific mesh conversion, outputs underwent identical sampling, post-processing, and quality control. Surface agreement was measured by symmetric Chamfer distance~\cite{Hosseinimanesh2025PointToMesh} (\(\mathrm{CD}\text{-}L_1\), mean bidirectional nearest-neighbor distance) and 95th-percentile Hausdorff distance (\(\mathrm{HD95}\), larger directional percentile), with lower values indicating closer agreement. Surface coverage was measured by the F-score~\cite{Wei2025VBCD}, the harmonic mean of precision and recall within \(0.10\,\mathrm{mm}\), with higher values indicating better coverage. Margin P95 measured the 95th percentile of one-directional distances from sampled margin points to the generated surface. Occlusal compatibility was assessed by the severe-penetration rate, the proportion of cases with a minimum signed crown-to-antagonist distance below \(-0.10\,\mathrm{mm}\) under static occlusion. These metrics assess external morphology only, not internal fit, dynamic occlusion, or patient outcomes.
+\hspace{2em}To assess geometric consistency, predicted and reference crowns were compared in the shared coordinate frame, preserving positional errors and spatial relationships with the margin line and antagonist dentition. All methods generated external crowns. Predictions were compared with margin-clipped references without further clipping. After method-specific mesh conversion, outputs underwent identical sampling, post-processing, and quality control. Surface agreement was measured by symmetric Chamfer distance~\cite{Hosseinimanesh2025PointToMesh} (\(\mathrm{CD}\text{-}L_1\), mean bidirectional nearest-neighbor distance) and 95th-percentile Hausdorff distance (\(\mathrm{HD95}\), larger directional percentile), with lower values indicating closer agreement. Surface coverage was measured by the F-score~\cite{Wei2025VBCD}, the harmonic mean of precision and recall within \(0.10\,\mathrm{mm}\), with higher values indicating better coverage. Margin P95 measured the 95th percentile of one-directional distances from sampled margin points to the generated surface. Occlusal compatibility was assessed by the severe-penetration rate, the proportion of cases with a minimum signed crown-to-antagonist distance below \(-0.10\,\mathrm{mm}\) under static occlusion. These metrics assess external morphology only, not internal fit, dynamic occlusion, or patient outcomes.
 
 %% 4.3
 \subsection{Implementation Details}\label{subsec4_3}
@@ -581,7 +581,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 
 % \bigskip
 
-\textbf{Geometric and Static Spatial Evaluation.} As shown in Table~\ref{tab:main_comparison}, the proposed model achieved the lowest \(\mathrm{CD}\text{-}L_1\), HD95, Margin P95, and severe-penetration rate, and the highest F-score at \(0.10\,\mathrm{mm}\) among the evaluated methods. Relative to the best baseline, it reduced Margin P95 by 37.8\% and the severe-penetration rate from 9.1\% to 2.4\%. For qualitative comparison, Fig.~\ref{fig:method_comparison_preview} presents four representative baselines, with color-coded surface deviations around cusps, central grooves, and cervical margins. Smaller deviations and fewer artifacts indicate closer agreement with the reference morphology.
+\textbf{Geometric and Static Spatial Evaluation.} As shown in Table~\ref{tab:main_comparison}, the proposed model achieved the lowest \(\mathrm{CD}\text{-}L_1\), HD95, Margin P95, and severe-penetration rate and the highest F-score at \(0.10\,\mathrm{mm}\) among the evaluated methods. Relative to the best baseline, it reduced Margin P95 by 37.8\% and the severe-penetration rate from 9.1\% to 2.4\%. For qualitative comparison, Fig.~\ref{fig:method_comparison_preview} presents four representative baselines, with color-coded surface deviations around cusps, central grooves, and cervical margins. Smaller deviations and fewer artifacts indicate closer agreement with the reference morphology.
 
 \begin{figure*}[htbp]
     \centering

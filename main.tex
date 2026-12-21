@@ -700,7 +700,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \bigskip
 
 %%%% Ablation Study 4
-\textbf{Ablation of Cervical-Margin Conditioning.} We removed the cervical-margin conditioning input from all branches and retrained both stages with the VAE frozen, keeping all other settings identical. As shown in Table~\ref{table_multi_condition_ablation}, explicit margin conditioning improved mean Margin P95 from \(0.234\) to \(0.092\,\mathrm{mm}\), indicating that it steers the generated surface toward the preparation margin, while the reductions in CD-$L_1$ and HD95 and the increase in F-score reflect broader gains in surface accuracy and coverage.
+\textbf{Ablation of Cervical-Margin Conditioning.} We removed the cervical-margin conditioning input from all branches and retrained both stages with the VAE frozen, keeping all other settings identical. As shown in Table~\ref{table_multi_condition_ablation}, explicit margin conditioning reduced mean Margin P95 from 0.234 to \(0.092\,\mathrm{mm}\), indicating that it steers the generated surface toward the preparation margin. The reductions in \(\mathrm{CD}\text{-}L_1\) and HD95, together with the increase in F-score, reflect broader gains in surface accuracy and coverage.
 
 \begin{figure*}[t]
   \centering

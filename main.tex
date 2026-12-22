@@ -702,20 +702,19 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 %%%% Ablation Study 4
 \textbf{Ablation of Cervical-Margin Conditioning.} We removed the cervical-margin conditioning input from all branches and retrained both stages with the VAE frozen, keeping all other settings identical. As shown in Table~\ref{table_multi_condition_ablation}, explicit margin conditioning reduced mean Margin P95 from 0.234 to \(0.092\,\mathrm{mm}\), indicating that it steers the generated surface toward the preparation margin. The reductions in \(\mathrm{CD}\text{-}L_1\) and HD95, together with the increase in F-score, reflect broader gains in surface accuracy and coverage.
 
-\begin{figure*}[t]
-  \centering
-  \includegraphics[width=0.85\linewidth]{figures/ablation_adjacent/merged_heatmaps.png}
-  \caption{\textbf{Qualitative visualization of hierarchical structure generation.} Columns show the reference crown and the single-stage and two-stage predictions. The top two rows show mesial and distal views of a premolar, and the bottom two show the same views of a molar. Colors encode the unsigned distance from the crown surface to adjacent teeth in the same arch. Blue indicates larger distances within the displayed range.}
-  \label{fig:ablation_adjacent}
-\end{figure*}
-
 \bigskip
 
 %%%% Ablation Study 5
 \textbf{Ablation of Hierarchical Generation.} We tested whether separating global support prediction from local feature generation improved posterior crown reconstruction. The single-stage baseline jointly predicts support and features with one conditional flow network, whereas the proposed two-stage model assigns them to Structure Flow and Feature Flow, respectively (Table~\ref{table_hierarchical_ablation}). The comparison evaluates the complete implementations under their respective capacity, supervision, and inference settings. The single-stage model yielded higher \(\mathrm{CD}\text{-}L_1\) and HD95 and a lower F-score, reflecting poorer surface agreement and coverage. In the illustrated cases, the single-stage crowns show larger unsigned distances to the same-arch scan than the reference and two-stage crowns (Fig.~\ref{fig:ablation_adjacent}), reflecting combined variations in clearance and penetration.
 
-\begin{table*}[htbp]
-    \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
+\begin{figure*}[!t]
+  \centering
+  \includegraphics[width=0.85\linewidth]{figures/ablation_adjacent/merged_heatmaps.png}
+  \caption{\textbf{Qualitative visualization of hierarchical structure generation.} Columns show the reference crown and the single-stage and two-stage predictions. The top two rows show mesial and distal views of a premolar, and the bottom two show the same views of a molar. Colors encode the unsigned distance from the crown surface to adjacent teeth in the same arch. Blue indicates larger distances within the displayed range.}
+  \label{fig:ablation_adjacent}
+  \par\medskip
+  \begin{minipage}{\linewidth}
+    \captionsetup{type=table,position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Ablation of hierarchical generation: single-stage versus two-stage crown generation.}
     \label{table_hierarchical_ablation}
     \centering
@@ -741,7 +740,8 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
         \raggedright
         \textit{Note:} Values are case-level means $\pm$ SD; the difference-in-means row reports two-stage minus single-stage. Bold indicates the better scheme; $\downarrow$/$\uparrow$ denote lower/higher is better.
     \end{minipage}
-\end{table*}
+  \end{minipage}
+\end{figure*}
 
 \begin{figure*}[t]
     \centering

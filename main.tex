@@ -26,7 +26,7 @@
 %% spacing, and continuous line numbers (review mode).
 %% Use the option review to obtain double line spacing
 \documentclass[preprint,review,10pt]{elsarticle}
-\usepackage[letterpaper,left=4.3cm,right=4.8cm,top=4.3cm,bottom=4.8cm]{geometry}
+\usepackage[letterpaper,left=4.8cm,right=4.8cm,top=4.3cm,bottom=4.3cm]{geometry}
 
 %% Use the options 1p,twocolumn; 3p; 3p,twocolumn; 5p; or 5p,twocolumn
 %% for a journal layout:
@@ -60,7 +60,7 @@
 %% for the whole article with \linenumbers.
 %% Pattern Recognition requires continuous line numbers in submissions.
 \usepackage{lineno}
-\setlength{\emergencystretch}{1em}
+\setlength{\emergencystretch}{2em}
 \journal{Pattern Recognition}
 
 \biboptions{sort&compress}
@@ -531,58 +531,53 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \hspace{2em}We compared the proposed model with six baselines: VF-Net~\cite{ye2024variational}, DMCv2~\cite{Hosseinimanesh2025PointToMesh}, MVDC~\cite{Yang2025MVDC}, VBCD~\cite{Wei2025VBCD}, MADCrowner~\cite{Wei2026MADCrowner}, and Tooth3dNet~\cite{Ying2026Tooth3dNet}. For a fair comparison, all baselines were reimplemented with their original input conditions and retrained on the same dataset split. Outputs were converted to meshes for evaluation on the held-out test set, though implementation differences may cause deviations from the original reports. Table~\ref{tab:main_comparison} summarizes end-to-end performance under the shared dataset and evaluation protocol. All 252 cases passed identical mesh quality control for every method and ablation, with no exclusions.
 
 \begin{table*}[htbp]
-\captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
+    \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Geometric fidelity and severe antagonist penetration across evaluated methods.}
     \label{tab:main_comparison}
     \centering
     \renewcommand{\baselinestretch}{1}
     \normalsize
     \setlength{\tabcolsep}{1.5pt}
-    \setlength{\medmuskip}{0mu}
-    \renewcommand{\arraystretch}{1.2}
+    \renewcommand{\arraystretch}{1.35}
+    \begingroup
+    \addfontfeatures{LetterSpace=-1.5}
     \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}l*{5}{c}@{}}
         \toprule
         Method &
         \makecell{CD-$L_1$\\(mm) $\downarrow$} &
         \makecell{HD95\\(mm) $\downarrow$} &
-        \makecell{F-score (\%) $\uparrow$\\@ 0.10\,mm} &
+        \makecell{F-score (\%) \\@ 0.10\,(mm)$\uparrow$} &
         \makecell{Margin P95\\(mm) $\downarrow$} &
         \makecell{Penetration\\(\%) $\downarrow$} \\
         \midrule
         VF-Net~\cite{ye2024variational} &
-            $0.181 \pm 0.045$ & $0.678 \pm 0.178$ & $56.181 \pm 7.220$ & $0.256 \pm 0.072$ & $14.7$ \\
+            0.181±0.045 & 0.678±0.178 & 56.181±7.220 & 0.256±0.072 & 14.7 \\
         DMCv2~\cite{Hosseinimanesh2025PointToMesh} &
-            $0.173 \pm 0.053$ & $0.526 \pm 0.142$ & $59.250 \pm 7.132$ & $0.153 \pm 0.054$ & $13.1$ \\
+            0.173±0.053 & 0.526±0.142 & 59.250±7.132 & 0.153±0.054 & 13.1 \\
         MVDC~\cite{Yang2025MVDC} &
-            $0.176 \pm 0.051$ & $0.579 \pm 0.151$ & $60.192 \pm 7.532$ & $0.183 \pm 0.061$ & $11.5$ \\
+            0.176±0.051 & 0.579±0.151 & 60.192±7.532 & 0.183±0.061 & 11.5 \\
         VBCD~\cite{Wei2025VBCD} &
-            $0.168 \pm 0.035$ & $0.485 \pm 0.128$ & $60.631 \pm 8.282$ & $0.176 \pm 0.048$ & $10.7$ \\
+            0.168±0.035 & 0.485±0.128 & 60.631±8.282 & 0.176±0.048 & 10.7 \\
         MADCrowner~\cite{Wei2026MADCrowner} &
-            $0.157 \pm 0.032$ & $0.412 \pm 0.105$ & $61.434 \pm 8.121$ & $0.148 \pm 0.039$ & $\phantom{0}9.1$ \\
+            0.157±0.032 & 0.412±0.105 & 61.434±8.121 & 0.148±0.039 & \phantom{0}9.1 \\
         Tooth3dNet~\cite{Ying2026Tooth3dNet} &
-            $0.171 \pm 0.047$ & $0.534 \pm 0.148$ & $59.792 \pm 7.826$ & $0.214 \pm 0.061$ & $12.3$ \\
+            0.171±0.047 & 0.534±0.148 & 59.792±7.826 & 0.214±0.061 & 12.3 \\
         \midrule
         \textbf{Ours} &
-            $\bm{0.126 \pm 0.027}$ & $\bm{0.315 \pm 0.082}$ & $\bm{62.590 \pm 8.160}$ & $\bm{0.092 \pm 0.024}$ & $\phantom{0}\bm{2.4}$ \\
+            \textbf{0.126±0.027} & \textbf{0.315±0.082} & \textbf{62.590±8.160} & \textbf{0.092±0.024} & \textbf{\phantom{0}2.4} \\
         \bottomrule
     \end{tabular*}
-    \par\vspace{4pt}
+    \endgroup
+    \par\vspace{5pt}
     \begin{minipage}{\linewidth}
         \raggedright\footnotesize
-        \textit{Note:} Continuous metrics are reported as mean $\pm$ standard deviation (SD) across cases. Bold marks the best value in each column. $\downarrow$ indicates lower is better; $\uparrow$ indicates higher is better.
+        \textit{Note:} Continuous metrics are reported as mean $\pm$ standard deviation (SD) across cases. $\downarrow$ indicates lower is better; $\uparrow$ indicates higher is better. Bold marks the best value in each column.
     \end{minipage}
 \end{table*}
 
 \bigskip
 
 \textbf{Geometric and Static Spatial Evaluation.} As shown in Table~\ref{tab:main_comparison}, the proposed model achieved the lowest \(\mathrm{CD}\text{-}L_1\), HD95, Margin P95, and severe-penetration rate and the highest F-score at \(0.10\,\mathrm{mm}\) among the evaluated methods. Relative to the best baseline, it reduced Margin P95 by 37.8\% and the severe-penetration rate from 9.1\% to 2.4\%. For qualitative comparison, Fig.~\ref{fig:method_comparison_preview} presents four representative baselines, with color-coded surface deviations around cusps, central grooves, and cervical margins. Smaller deviations and fewer artifacts indicate closer agreement with the reference morphology.
-
-\begin{figure*}[htbp]
-    \centering
-    \includegraphics[width=0.9\linewidth]{./figures/technician_score_distribution.pdf}
-    \caption{\textbf{Technician assessment of generated crown designs.} Each stacked bar shows one technician's rating distribution over the same 80 generated crowns; right-hand labels give the percentage of ratings requiring no or minor modification.}
-    \label{fig:technician_evaluation}
-\end{figure*}
 
 \begin{table*}[t]
     \captionsetup{position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
@@ -591,21 +586,21 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \centering
     \renewcommand{\baselinestretch}{1}
     \normalsize
-    \setlength{\tabcolsep}{1.5pt}
+    \setlength{\tabcolsep}{0.8pt}
     \setlength{\medmuskip}{0mu}
     \renewcommand{\arraystretch}{1.15}
     \begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llcccc@{}}
         \toprule
         \multicolumn{2}{c}{Configuration} & \multicolumn{4}{c}{Evaluation metrics} \\
         \cmidrule(lr){1-2}\cmidrule(lr){3-6}
-        Representation &
+        \makecell[l]{Representation} &
         \makecell[l]{Surface\\reconstruction} &
         \makecell{CD-$L_1$\\(mm) $\downarrow$} &
         \makecell{HD95\\(mm) $\downarrow$} &
         \makecell{F-score (\%) $\uparrow$\\@ 0.10\,mm} &
         \makecell{Margin P95\\(mm) $\downarrow$} \\
         \midrule
-        Standard FDG & \makecell[l]{Direct mesh\\extraction} &
+        \makecell[l]{Standard FDG} & \makecell[l]{Direct mesh\\extraction} &
         $0.157 \pm 0.067$ & $0.563 \pm 0.126$ & $60.306 \pm 7.901$ & $0.117 \pm 0.031$ \\
         \addlinespace[2pt]
         \textbf{\makecell[l]{Oriented\\signed-FDG}} & \textbf{\makecell[l]{Direct mesh\\extraction}} &
@@ -625,6 +620,14 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 \bigskip
 
 \textbf{Technician Assessment and Workflow Usability.} We consecutively included 80 additional posterior single-crown cases from distinct patients, disjoint from the training, validation, and test sets. Eligibility required complete maxillary and mandibular scans, a clearly delineated preparation margin, an FDI designation, and valid occlusal registration; all cases passed quality control without replacement. Two digital dental design interns assisted with data processing and case screening but did not rate the crowns. Three dental technicians, each with at least five years of crown design experience, independently rated every crown on a five-level ordinal scale: 1 (unusable), 2 (major modification), 3 (moderate modification), 4 (minor modification), and 5 (no modification). Distributions were summarized by technician, and scores of 4 or 5 were pooled across the 240 ratings (Fig.~\ref{fig:technician_evaluation}). Overall, 137 ratings (57.1\%) indicated no modification and 53 (22.1\%) minor modification. Thus, 190/240 ratings (79.2\%) required no or minor modification, with proportions ranging from 77.5\% to 81.3\% across technicians. These descriptive ratings, clustered by case and technician, provide preliminary evidence of CAD draft usability and inform controlled studies of crown acceptance and workflow efficiency.
+
+\begin{figure*}[!ht]
+    \centering
+    \includegraphics[width=0.9\linewidth]{./figures/technician_score_distribution.pdf}
+    \caption{\textbf{Technician assessment of generated crown designs.} Each stacked bar shows one technician's rating distribution over the same 80 generated crowns; right-hand labels give the percentage of ratings requiring no or minor modification.}
+    \label{fig:technician_evaluation}
+\end{figure*}
+\FloatBarrier
 
 %% 4.4.2
 \subsubsection{Ablation Study}\label{subsubsec4_4_2}

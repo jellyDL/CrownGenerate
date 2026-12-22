@@ -1,3 +1,4 @@
+% !TeX program = xelatex
 %%
 %% Copyright 2007-2025 Elsevier Ltd
 %%
@@ -64,7 +65,9 @@
 \biboptions{sort&compress}
 
 %%%%% Fig. 加粗
-\usepackage{newtxtext,newtxmath}
+\usepackage{tgtermes,newtxmath}
+\usepackage[no-math]{fontspec}
+\setmainfont[WordSpace={1,1.6,1.2}]{Times New Roman}
 \makeatletter
 % 1) 图前缀改为 Fig. 并加粗
 \renewcommand{\figurename}{Fig.}

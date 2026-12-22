@@ -71,6 +71,10 @@
 \setmainfont[WordSpace={1,1.6,1.2}]{Times New Roman}
 \makeatletter
 
+% Pattern Recognition: 14 pt title and 8 pt author names.
+\preto\@title{\fontsize{14pt}{18pt}\selectfont}
+\preto\elsauthors{\footnotesize}
+
 % 1) 图前缀改为 Fig. 并加粗
 \renewcommand{\figurename}{Fig.}
 \renewcommand{\fnum@figure}{\textbf{\figurename~\thefigure}}

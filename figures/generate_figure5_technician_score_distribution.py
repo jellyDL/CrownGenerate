@@ -48,7 +48,7 @@ labels=['1  Unusable','2  Major','3  Moderate','4  Minor','5  None']
 fig.legend([Patch(facecolor=c,edgecolor='none') for c in colors],labels,
     loc='upper center',bbox_to_anchor=(.50,.99),ncol=5,frameon=False,
     fontsize=10,handlelength=1.3,handleheight=.85,columnspacing=1.1,handletextpad=.6)
-for stem in ['figure5_technician_score_distribution', 'figure5_technician_score_distribution_preview']:
+for stem in ['technician_score_distribution', 'technician_score_distribution_preview']:
     for ext in ['png','pdf']:
         fig.savefig(ROOT/f'{stem}.{ext}',facecolor='white')
 plt.close(fig)

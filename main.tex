@@ -50,7 +50,7 @@
 %% The amsthm package provides extended theorem environments
 %% \usepackage{amsthm}
 
-\usepackage[font=normalsize]{caption}
+\usepackage[font=footnotesize]{caption}
 \usepackage{subfigure}
 \usepackage{graphicx,float}
 \usepackage{array,tabularx}
@@ -79,7 +79,7 @@
 % 2) 图专用的 makecaption：冒号→句点
 \newcommand\figure@makecaption[2]{%
   \vskip\abovecaptionskip
-  \normalsize
+  \footnotesize
   \sbox\@tempboxa{\fnum@figure. #2}%  ← 把冒号换成句点
   \ifdim \wd\@tempboxa >\hsize
     \fnum@figure. #2\par
@@ -107,6 +107,8 @@
 
 %%%%% 增加伪代码
 \usepackage[ruled,linesnumbered]{algorithm2e}
+\SetAlCapFnt{\footnotesize}
+\SetAlCapNameFnt{\footnotesize}
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage{bm}
@@ -568,7 +570,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{tabular*}
     \par\vspace{4pt}
     \begin{minipage}{\linewidth}
-        \raggedright
+        \raggedright\footnotesize
         \textit{Note:} Continuous metrics are reported as mean $\pm$ standard deviation (SD) across cases. Bold marks the best value in each column. $\downarrow$ indicates lower is better; $\uparrow$ indicates higher is better.
     \end{minipage}
 \end{table*}
@@ -616,7 +618,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{tabular*}
     \par\vspace{4pt}
     \begin{minipage}{\linewidth}
-        \raggedright
+        \raggedright\footnotesize
         \textit{Note:} Values are means $\pm$ SD on the common test set. Bold indicates the best result per column; $\downarrow$/$\uparrow$ denote lower/higher is better.
     \end{minipage}
 \end{table*}
@@ -667,7 +669,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{tabular*}
     \par\vspace{4pt}
     \begin{minipage}{\linewidth}
-        \raggedright
+        \raggedright\footnotesize
         \textit{Note:} $\checkmark$, conditioning input included; --, conditioning input omitted only from the network. Values are means $\pm$ SD on the common test set. Bold indicates the best result per column; $\downarrow$/$\uparrow$ denote lower/higher is better.
     \end{minipage}
 \end{table*}
@@ -731,7 +733,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
     \end{tabular*}
     \par\vspace{4pt}
     \begin{minipage}{\linewidth}
-        \raggedright
+        \raggedright\footnotesize
         \textit{Note:} Values are case-level means $\pm$ SD; the difference-in-means row reports two-stage minus single-stage. Bold indicates the better scheme; $\downarrow$/$\uparrow$ denote lower/higher is better.
     \end{minipage}
   \end{minipage}

@@ -135,10 +135,6 @@
 \title{Personalized Dental Crown Generation via Flexible Dual Grid Latents and Multiscale Conditional Flow Matching}
 
 %% use the corref command within \author for corresponding author footnotes;
-% \author[a,b]{Jialei Wang\corref{cor1}}
-% \author[a,b]{Jialei Wang\corref{cor1}}\ead{wangjialei@zju.edu.cn}
-% \author[a]{Shuyou Zhang}\ead{zsy@zju.edu.cn}
-% \author[b,c]{Yan Tian}\ead{tianyan@zjgsu.edu.cn}
 
 \author[a,b,c]{Jialei Wang}
 \ead{wangjialei@zju.edu.cn}
@@ -195,13 +191,13 @@ Personalized dental crown design is central to digital restorative workflows, ye
 % \end{graphicalabstract}
 
 %%Research highlights
-\begin{highlights}
-\item Flexible Dual Grid encodes high-resolution crown geometry with signed fields.
-\item Two-stage conditional flow matching decouples global support and local features.
-\item Multiscale conditioning integrates dental arches, margin lines, and FDI codes.
-\item Generated crowns achieve lowest geometric error and favorable technician ratings.
+% \begin{highlights}
+% \item Flexible Dual Grid encodes high-resolution crown geometry with signed fields.
+% \item Two-stage conditional flow matching decouples global support and local features.
+% \item Multiscale conditioning integrates dental arches, margin lines, and FDI codes.
+% \item Generated crowns achieve lowest geometric error and favorable technician ratings.
 
-\end{highlights}
+% \end{highlights}
 
 %% Keywords
 \begin{keyword}
@@ -236,10 +232,6 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 
 \hspace{2em}Unlike previous methods, our unified framework couples high-resolution surface modeling with patient-specific conditioning to jointly address anatomical detail, preparation-margin conformity, and dentition-level spatial compatibility. This design aims to reduce the trade-offs among geometric detail, boundary conformity, and computational cost. Experiments demonstrated that our method reduced surface deviation near margins by at least 37.8\% and lowered the severe-penetration rate relative to all evaluated baselines.
 
-% , with 79.2\% of ratings from experienced dental technicians indicating that the generated crowns required no or only minor modifications.
-
-% that the generated crowns required at most minor modifications and thus supporting their use as initial templates for CAD refinement.
-
 \hspace{2em}The main contributions of this paper are summarized as follows:
 
 \hspace{1em}• Introduce an FDG representation augmented with truncated signed distances and oriented surface normals in high-resolution sparse cells. A sparse variational autoencoder (VAE) subsequently compresses this representation into a compact latent space.
@@ -248,16 +240,11 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 
 \hspace{1em}• Propose multiscale dental conditioning for both flow stages, using global and voxel-aligned features to encode the dental arches and margin line, with the tooth-position information embedded in the global condition.
 
-% \hspace{1em}• Validate the method through geometric evaluations and independent technician assessments on an in-house dataset. Compared with the baselines, it achieves better geometric consistency and spatial compatibility, with favorable ratings for design quality and laboratory usability.
-
 \hspace{2em}The remainder of this paper is organized as follows. Sec.~\ref{sec2} reviews related work on dental crown generation and three-dimensional shape modeling; Sec.~\ref{sec3} presents the proposed framework; Sec.~\ref{sec4} reports the experiments and discussion; and Sec.~\ref{sec5} summarizes the findings and proposes future perspectives.
 
-% Accordingly, this study focuses on the generation of a case-adapted CAD draft mesh conditioned on registered full-arch maxillary and mandibular scans, a three-dimensional margin line, and the FDI tooth designation. The scope is limited to the external morphology of tooth-supported posterior single crowns and excludes intaglio-surface design, cement-space definition, manufacturing compensation, and fabrication-ready restoration generation.
 
 %% 2 Related Work
 \section{Related Work}\label{sec2}
-
-% \hspace{2em}This review covers related work, including data-driven dental crown generation, high-resolution three-dimensional geometry modeling, and dental spatial conditioning and evaluation, with emphasis on limitations in geometric representation, boundary enforcement, and candidate-mesh generation.
 
 %% 2.1
 \subsection{Data-Driven Dental Crown Morphology Generation}\label{subsec2_1}

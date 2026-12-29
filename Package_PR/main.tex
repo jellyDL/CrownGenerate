@@ -230,14 +230,14 @@ Personalized crown design \sep Crown generation \sep Conditional flow matching \
 
 \hspace{2em}Designing the external morphology of tooth-supported posterior single crowns is central to digital restorative dentistry and requires conditional three-dimensional shape generation that captures both anatomical details and complex spatial relationships~\cite{neupane2026high,Tian2026MCSP,han2027progressive}. The crown must accurately reproduce anatomical features such as cusps, ridges, grooves, and fossae. It must also maintain a continuous cervical contour along the manually delineated preparation margin and preserve spatial relationships with adjacent and opposing teeth under static occlusion. The prevailing manual design workflow is labor-intensive and inefficient, hindering more customized and widespread clinical application (Fig.~\ref{fig:solution_comparison}(a)). In this context, our method generates crown drafts directly from case-specific dental conditions for technician review (Fig.~\ref{fig:solution_comparison}(b)).
 
+\hspace{2em}Data-driven crown design has progressed from occlusal surface reconstruction using two-dimensional depth maps to three-dimensional methods that incorporate case-specific anatomy and boundary information~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer}. In general-purpose three-dimensional generation, flow matching learns transformations between distributions~\cite{lipman2023flow}, and sparse latent representations separate global structure from local geometric features~\cite{Xiang2025TRELLIS,xiang2026native}. Restricting computation to surface neighborhoods further reduces the cost of high-resolution synthesis~\cite{He2025SparseFlex,wu2026direct3d}.
+
 \begin{figure*}[!t]
     \centering
-    \includegraphics[width=0.7\linewidth]{./solution_comparison.pdf}
+    \includegraphics[width=0.8\linewidth]{./solution_comparison.pdf}
     \caption{\textbf{Comparison of template-based CAD and the proposed conditional crown generation.} (a) Given dental scans, a technician selects a template and iteratively refines its shape while checking occlusion to obtain the CAD crown. (b) Given dental scans, the margin line, and the FDI tooth designation, our two-stage model generates a crown mesh as a CAD draft for technician review.}
     \label{fig:solution_comparison}
 \end{figure*}
-
-\hspace{2em}Data-driven crown design has progressed from occlusal surface reconstruction using two-dimensional depth maps to three-dimensional methods that incorporate case-specific anatomy and boundary information~\cite{Hosseinimanesh2025PointToMesh,Yang2024DCrownFormer}. In general-purpose three-dimensional generation, flow matching learns transformations between distributions~\cite{lipman2023flow}, and sparse latent representations separate global structure from local geometric features~\cite{Xiang2025TRELLIS,xiang2026native}. Restricting computation to surface neighborhoods further reduces the cost of high-resolution synthesis~\cite{He2025SparseFlex,wu2026direct3d}.
 
 \hspace{2em}Despite these advances, posterior crown generation remains fundamentally an under-constrained inference problem over high-resolution anatomical geometry. The preparation margin and surrounding dentition provide only sparse and heterogeneous evidence, from which a distribution of crown morphologies simultaneously satisfying fine occlusal anatomy, cervical-boundary conformity, and dentition-level spatial relationships must be inferred~\cite{Ye2026CrownFusion}. Existing methods, however, capture only parts of this conditional distribution, trading high-frequency detail, boundary conformity, and computational tractability against one another and frequently yielding geometrically plausible crowns that violate marginal, occlusal, or proximal constraints.
 
@@ -683,7 +683,7 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 
 \begin{figure*}[t]
   \centering
-  \includegraphics[width=0.8\linewidth]{./ablation_toothnum.png}
+  \includegraphics[width=0.9\linewidth]{./ablation_toothnum.png}
   \caption{\textbf{Qualitative effect of tooth-position conditioning.} Generated crowns without and with tooth-position (TP) conditioning are compared against the reference crown (RC), with deviation maps color-coded by prediction-to-RC distance.}
   \label{fig:ablation_toothnum}
 \end{figure*}
@@ -712,10 +712,10 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
 
 \begin{figure*}[!t]
   \centering
-  \includegraphics[width=0.85\linewidth]{./ablation_adjacent.png}
+  \includegraphics[width=1.0\linewidth]{./ablation_adjacent.png}
   \caption{\textbf{Qualitative visualization of hierarchical structure generation.} Columns show the reference crown and the single-stage and two-stage predictions. The top two rows show mesial and distal views of a premolar, and the bottom two show the same views of a molar. Colors encode the unsigned distance from the crown surface to adjacent teeth in the same arch. Blue indicates larger distances within the displayed range.}
   \label{fig:ablation_adjacent}
-  \par\medskip
+  \par\bigskip
   \begin{minipage}{\linewidth}
     \captionsetup{type=table,position=top,justification=raggedright,singlelinecheck=false,margin=0cm,skip=6pt}
     \caption{\hspace{0.5em}Ablation of hierarchical generation: single-stage versus two-stage crown generation.}
@@ -746,17 +746,21 @@ where \(\lambda_1,\ldots,\lambda_4\) weight the auxiliary losses. \(L_{\mathrm{F
   \end{minipage}
 \end{figure*}
 
-\begin{figure*}[t]
+%% 4.4.3 Discussion
+\subsubsection{Discussion}\label{subsubsec4_4_3}
+
+\hspace{2em}The framework produced patient-specific CAD drafts with improved geometric accuracy and margin conformity. Relative to the best reimplemented baseline, it reduced HD95 from \(0.412\) to \(0.315\,\mathrm{mm}\) and Margin P95 from \(0.148\) to \(0.092\,\mathrm{mm}\), while lowering the severe-penetration rate from \(9.1\%\) to \(2.4\%\). These gains are consistent with prior studies on margin supervision~\cite{Hosseinimanesh2025PointToMesh} and dentition conditioning~\cite{Yang2025DCrownFormerPlus,Wei2025VBCD}. The ablation results further indicate complementary benefits from oriented signed-FDG, dental conditioning, and two-stage generation. Table~\ref{table_multi_condition_ablation} evaluates individual dental inputs while retaining the other conditions; nevertheless, matched ablations are needed to isolate their contributions.
+
+\hspace{2em}Technician assessment yielded 79.2\% of ratings indicating no or minor modification, supporting CAD-draft suitability. However, inadequate preparations and atypical morphologies remained challenging, and localized pit-and-fissure artifacts and sliver faces may occur (Fig.~\ref{fig:false_cases}). These limitations and non-unique technician-designed references reinforce the need to inspect crowns before fabrication. Future work should quantify correction burden and technician refinement time.
+
+\begin{figure*}[!ht]
     \centering
-    \includegraphics[width=0.7\linewidth]{./false_cases.png}
+    \includegraphics[width=0.8\linewidth]{./false_cases.png}
     \caption{\textbf{Failure cases.} Columns show the final generated crown and the reference crown, each with and without the surrounding dental arch; rows correspond to four representative cases. Red dashed circles mark deep closed concavities in the occlusal pits and fissures.}
     \label{fig:false_cases}
 \end{figure*}
 
-%% 4.4.3 Discussion
-\subsubsection{Discussion}\label{subsubsec4_4_3}
-
-\hspace{2em}The framework produced patient-specific CAD drafts with improved geometric accuracy and margin conformity. Relative to the best reimplemented baseline, it reduced HD95 from \(0.412\) to \(0.315\,\mathrm{mm}\) and Margin P95 from \(0.148\) to \(0.092\,\mathrm{mm}\), while lowering the severe-penetration rate from \(9.1\%\) to \(2.4\%\). These gains are consistent with prior studies on margin supervision~\cite{Hosseinimanesh2025PointToMesh} and dentition conditioning~\cite{Yang2025DCrownFormerPlus,Wei2025VBCD}. The ablation results further indicate complementary benefits from oriented signed-FDG, dental conditioning, and two-stage generation. Table~\ref{table_multi_condition_ablation} evaluates individual dental inputs while retaining the other conditions; nevertheless, matched ablations are needed to isolate their contributions. Technician assessment yielded 79.2\% of ratings indicating no or minor modification, supporting CAD-draft suitability. However, inadequate preparations and atypical morphologies remained challenging, and localized pit-and-fissure artifacts and sliver faces may occur (Fig.~\ref{fig:false_cases}). These limitations and non-unique technician-designed references reinforce the need to inspect crowns before fabrication. Future work should quantify correction burden and technician refinement time.
+\FloatBarrier
 
 %% 5
 \section{Conclusion}\label{sec5}

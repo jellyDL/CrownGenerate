@@ -68,7 +68,11 @@
 %%%%% Fig. 加粗
 \usepackage{tgtermes,newtxmath}
 \usepackage[no-math]{fontspec}
-\setmainfont[WordSpace={1,1.6,1.2}]{Times New Roman}
+\setmainfont{texgyretermes}[
+  WordSpace={1,1.6,1.2}, Extension=.otf,
+  UprightFont=*-regular, BoldFont=*-bold,
+  ItalicFont=*-italic, BoldItalicFont=*-bolditalic
+]
 \makeatletter
 
 % Pattern Recognition: 14 pt title and 8 pt author names.
